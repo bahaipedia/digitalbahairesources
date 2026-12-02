@@ -1039,91 +1039,103 @@ const requireClientVersion = (req, res, next) => {
     next();
 };
 
-// AUTH HANDSHAKE: Exchange Wiki Session Cookie for API JWT
-app.post('/auth/verify-session', requireClientVersion, async (req, res) => {
-    // CHANGE: Accept credentials instead of cookie
-    const { username, bot_password } = req.body;
+// AUTH HANDSHAKE: Verify Bahai.chat credentials and issue Extension API JWT
+const BAHAICHAT_AUTH_URL = process.env.BAHAICHAT_AUTH_URL || 'https://bahai.chat/api/auth/extension-login';
 
-    if (!username || !bot_password) {
-        return res.status(400).json({ error: "Missing credentials" });
+app.post('/auth/verify-session', requireClientVersion, async (req, res) => {
+    const rawEmail = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+
+    if (!rawEmail || !password) {
+        return res.status(400).json({ error: "Email and password are required." });
     }
 
     try {
-        const mwUrl = "https://bahai.works/api.php";
-        
-        // 1. GET LOGIN TOKEN
-        const tokenRes = await axios.get(mwUrl, {
-            params: {
-                action: "query",
-                meta: "tokens",
-                type: "login",
-                format: "json"
-            }
-        });
-        
-        const loginToken = tokenRes.data.query.tokens.logintoken;
-        const cookies = tokenRes.headers['set-cookie'];
-
-        // 2. PERFORM LOGIN
-        // MediaWiki requires a POST with url-encoded form data
-        const params = new URLSearchParams();
-        params.append('action', 'login');
-        params.append('lgname', username);
-        params.append('lgpassword', bot_password);
-        params.append('lgtoken', loginToken);
-        params.append('format', 'json');
-
-        const loginRes = await axios.post(mwUrl, params, {
-            headers: {
-                'Cookie': cookies ? cookies.join('; ') : '' 
-            }
-        });
-        const loginData = loginRes.data.login;
-
-        // 3. CHECK RESULT
-        if (loginData.result === "Success") {
-            const mwUserId = loginData.lguserid;
-            const mwUserName = loginData.lgusername;
-
-            // A. Upsert User in your DB & Get Internal ID
-            const { rows: userRows } = await metadataPool.query(
-                `INSERT INTO knowledge.api_users (mw_user_id, mw_username, role)
-                 VALUES ($1, $2, 'user')
-                 ON CONFLICT (mw_user_id) DO UPDATE SET mw_username = EXCLUDED.mw_username
-                 RETURNING id, role`,
-                [mwUserId, mwUserName]
+        // 1. Verify credentials against Bahai.chat
+        let chatUser;
+        try {
+            const authRes = await axios.post(
+                BAHAICHAT_AUTH_URL,
+                { email: rawEmail, password },
+                { timeout: 15000 }
             );
-            
-            // C. Issue JWT
-            const showcaseId = await getShowcaseUserId();
-            const isShowcaseOwner = (userRows[0].id === showcaseId) || (userRows[0].role === 'admin');
-            const token = jwt.sign({ 
-                uid: userRows[0].id, 
-                mw_id: mwUserId, 
-                role: userRows[0].role 
-            }, JWT_SECRET, { expiresIn: '30d' });
-
-            return res.json({
-                token,
-                uid: userRows[0].id,
-                username: mwUserName,
-                role: userRows[0].role,
-                is_showcase_owner: isShowcaseOwner
-            });
-        } else {
-            // Login failed (Wrong password, throttled, etc.)
-            return res.status(401).json({ 
-                error: "Login Failed", 
-                details: loginData.reason || loginData.result 
-            });
+            chatUser = authRes.data;
+        } catch (authErr) {
+            if (authErr.response) {
+                const status = authErr.response.status;
+                const msg = authErr.response.data?.error || "Invalid email or password.";
+                return res.status(status >= 400 && status < 500 ? status : 401).json({ error: msg });
+            }
+            throw authErr;
         }
+
+        if (!chatUser || !chatUser.id || !chatUser.email) {
+            return res.status(401).json({ error: "Invalid credentials." });
+        }
+
+        const chatUserId = Number(chatUser.id);
+        const chatEmail = String(chatUser.email).trim();
+        const incomingRole = ['admin', 'curator', 'user'].includes(chatUser.role) ? chatUser.role : 'user';
+
+        // 2. Upsert User in PostgreSQL `knowledge.api_users` (matching bahaichat_user_id or pre-linked email)
+        const { rows: existingRows } = await metadataPool.query(
+            `SELECT id, role, email, allow_tag_ai_training
+             FROM knowledge.api_users
+             WHERE bahaichat_user_id = $1 OR LOWER(email) = LOWER($2)
+             ORDER BY (bahaichat_user_id = $1) DESC
+             LIMIT 1`,
+            [chatUserId, chatEmail]
+        );
+
+        let userRow;
+        if (existingRows.length > 0) {
+            const existing = existingRows[0];
+            const effectiveRole = (existing.role === 'admin' || incomingRole === 'admin')
+                ? 'admin'
+                : (existing.role === 'curator' ? 'curator' : incomingRole);
+            const { rows: updatedRows } = await metadataPool.query(
+                `UPDATE knowledge.api_users
+                 SET bahaichat_user_id = $1, email = $2, role = $3
+                 WHERE id = $4
+                 RETURNING id, role, email, allow_tag_ai_training`,
+                [chatUserId, chatEmail, effectiveRole, existing.id]
+            );
+            userRow = updatedRows[0];
+        } else {
+            const { rows: insertedRows } = await metadataPool.query(
+                `INSERT INTO knowledge.api_users (bahaichat_user_id, email, role)
+                 VALUES ($1, $2, $3)
+                 RETURNING id, role, email, allow_tag_ai_training`,
+                [chatUserId, chatEmail, incomingRole]
+            );
+            userRow = insertedRows[0];
+        }
+
+        // 3. Issue JWT
+        const showcaseId = await getShowcaseUserId();
+        const isShowcaseOwner = (userRow.id === showcaseId) || (userRow.role === 'admin');
+        const token = jwt.sign({
+            uid: userRow.id,
+            bahaichat_id: chatUserId,
+            email: userRow.email,
+            role: userRow.role
+        }, JWT_SECRET, { expiresIn: '30d' });
+
+        return res.json({
+            token,
+            uid: userRow.id,
+            email: userRow.email,
+            username: userRow.email,
+            role: userRow.role,
+            is_showcase_owner: isShowcaseOwner,
+            allow_tag_ai_training: userRow.allow_tag_ai_training !== false
+        });
 
     } catch (err) {
         console.error("[Auth] Login Error:", err.message);
-        res.status(500).json({ 
-            error: "Authentication system error", 
-            details: err.message,
-            stack: err.stack 
+        res.status(500).json({
+            error: "Authentication system error",
+            details: err.message
         });
     }
 });
@@ -1135,12 +1147,63 @@ app.get('/api/session', authenticateExtensionRead, async (req, res) => {
     const isAuthenticated = Boolean(actualUid);
     const isShowcaseOwner = isAuthenticated && ((actualUid === showcaseId) || (req.user.role === 'admin'));
 
+    let email = req.user.email || null;
+    let allowTagAiTraining = true;
+
+    if (isAuthenticated) {
+        try {
+            const { rows } = await metadataPool.query(
+                "SELECT email, mw_username, allow_tag_ai_training FROM knowledge.api_users WHERE id = $1",
+                [actualUid]
+            );
+            if (rows.length > 0) {
+                email = rows[0].email || rows[0].mw_username || email;
+                allowTagAiTraining = rows[0].allow_tag_ai_training !== false;
+            }
+        } catch (err) {
+            console.error("[API] Session lookup error:", err.message);
+        }
+    }
+
     res.json({
         authenticated: isAuthenticated,
         uid: actualUid,
+        email,
         is_guest: Boolean(req.user.is_guest),
-        is_showcase_owner: isShowcaseOwner
+        is_showcase_owner: isShowcaseOwner,
+        allow_tag_ai_training: allowTagAiTraining
     });
+});
+
+// PUT /api/user/preferences
+// Updates personal extension preferences (e.g. Tags AI-learning opt-in/out)
+app.put('/api/user/preferences', authenticateExtension, async (req, res) => {
+    const { allow_tag_ai_training } = req.body;
+    const userId = req.user.uid;
+
+    if (typeof allow_tag_ai_training !== 'boolean') {
+        return res.status(400).json({ error: "allow_tag_ai_training must be a boolean." });
+    }
+
+    try {
+        const { rows } = await metadataPool.query(
+            `UPDATE knowledge.api_users
+             SET allow_tag_ai_training = $1
+             WHERE id = $2
+             RETURNING allow_tag_ai_training`,
+            [allow_tag_ai_training, userId]
+        );
+        if (rows.length === 0) {
+            return res.status(404).json({ error: "User not found." });
+        }
+        res.json({
+            success: true,
+            allow_tag_ai_training: rows[0].allow_tag_ai_training
+        });
+    } catch (err) {
+        console.error("[API] Update Preferences Error:", err);
+        res.status(500).json({ error: "Database error" });
+    }
 });
 
 /**
@@ -1351,7 +1414,6 @@ app.get('/api/units', authenticateExtensionRead, async (req, res) => {
             ? `, EXISTS (
                     SELECT 1 FROM knowledge.unit_relationships r
                     WHERE (r.subject_unit_id = u.id OR r.object_unit_id = u.id)
-                    AND (r.created_by = $3 OR ($4::boolean AND r.created_by IS NULL))
                ) AS has_relationship`
             : '';
 
@@ -1379,15 +1441,18 @@ app.get('/api/units', authenticateExtensionRead, async (req, res) => {
 
         // SCENARIO A: Fetch by Page
         if (source_code && source_page_id) {
-            // PERMISSION FIX: 
-            // 1. If type is 'user_highlight', MUST match currentUserId
-            // 2. All other types (metadata) are visible to everyone
-            // Scoped to active workspace (user's own data, or showcase data in read-only mode)
+            // Hybrid permissions:
+            // 1. 'user_highlight' (Tags tab) is strictly private to currentUserId
+            // 2. All other unit types (Label, Q&A, Link) are publicly visible across all users
             params.push(source_code, source_page_id, currentUserId, includeNullLegacy);
             query += ` 
                 WHERE a.source_code = $1 
                 AND a.source_page_id = $2 
-                AND (u.created_by = $3 OR ($4::boolean AND u.created_by IS NULL))
+                AND (
+                    u.unit_type != 'user_highlight'
+                    OR u.created_by = $3
+                    OR ($4::boolean AND u.created_by IS NULL)
+                )
             `;
         } 
         // SCENARIO B: Fetch by Tag
@@ -1400,12 +1465,10 @@ app.get('/api/units', authenticateExtensionRead, async (req, res) => {
                 WHERE ut.tag_id = $1 AND (u.created_by = $2 OR ($3::boolean AND u.created_by IS NULL))
             `;
         }
-        // SCENARIO C: Browse All Labeled Units in Active Workspace
+        // SCENARIO C: Browse All Labeled Units (Public across all users)
         else if (isLabelsBrowse) {
-            params.push(currentUserId, includeNullLegacy);
             query += `
                 WHERE u.unit_type NOT IN ('user_highlight', 'canonical_answer', 'link_subject', 'link_object')
-                AND (u.created_by = $1 OR ($2::boolean AND u.created_by IS NULL))
                 ORDER BY a.title ASC, u.start_char_index ASC
             `;
         }
@@ -1466,7 +1529,6 @@ app.post('/api/units/batch', authenticateExtensionRead, async (req, res) => {
                 EXISTS (
                     SELECT 1 FROM knowledge.unit_relationships r
                     WHERE (r.subject_unit_id = u.id OR r.object_unit_id = u.id)
-                    AND (r.created_by = $2 OR ($3::boolean AND r.created_by IS NULL))
                 ) AS has_relationship
             FROM knowledge.logical_units u
             JOIN library.articles a ON u.article_id = a.id
@@ -1476,14 +1538,13 @@ app.post('/api/units/batch', authenticateExtensionRead, async (req, res) => {
         // [FIX] Updated Params: Code, UserID, IncludeNullLegacy
         const params = [source_code, currentUserId, includeNullLegacy];
 
-        // [FIX] Hybrid Permission Logic
-        // 1. Show if it's NOT a user_highlight (Public Data like Tablets)
-        // 2. OR if I created it
-        // 3. OR if I am an Admin (I can see everyone's private highlights)
-        // Scoped to active workspace (user's own data, or showcase data in read-only mode)
+        // Hybrid Permission Logic:
+        // 1. Show if it's NOT a user_highlight (Public Data: Label, Q&A, Link)
+        // 2. OR if it's a user_highlight created by the active user (or legacy NULL for showcase/admin)
         query += `
             AND (
-                u.created_by = $2
+                u.unit_type != 'user_highlight'
+                OR u.created_by = $2
                 OR ($3::boolean AND u.created_by IS NULL)
             )
         `;
@@ -1928,10 +1989,10 @@ app.get('/api/relationships', authenticateExtensionRead, async (req, res) => {
             JOIN knowledge.logical_units o ON r.object_unit_id = o.id
             JOIN library.articles a_o ON o.article_id = a_o.id
 
-            WHERE (r.created_by = $1 OR ($2::boolean AND r.created_by IS NULL))
+            WHERE 1=1
         `;
 
-        const params = [currentUserId, includeNullLegacy];
+        const params = [];
 
         if (!isBrowseAll) {
             const pageClauses = [];
@@ -2025,10 +2086,9 @@ app.get('/api/qa', authenticateExtensionRead, async (req, res) => {
                     cq.created_by
                 FROM knowledge.canonical_questions cq
                 WHERE cq.answer_unit_id = $1
-                AND (cq.created_by = $2 OR ($3::boolean AND cq.created_by IS NULL))
             `;
 
-            const { rows } = await metadataPool.query(query, [answer_unit_id, currentUserId, includeNullLegacy]);
+            const { rows } = await metadataPool.query(query, [answer_unit_id]);
             
             // Return array (even if empty) to keep frontend logic simple
             return res.json(rows.map(row => ({
@@ -2059,10 +2119,10 @@ app.get('/api/qa', authenticateExtensionRead, async (req, res) => {
             FROM knowledge.canonical_questions cq
             JOIN knowledge.logical_units u ON cq.answer_unit_id = u.id
             JOIN library.articles a ON u.article_id = a.id
-            WHERE (cq.created_by = $1 OR ($2::boolean AND cq.created_by IS NULL))
+            WHERE 1=1
         `;
 
-        const params = [currentUserId, includeNullLegacy];
+        const params = [];
 
         if (!isBrowseAll) {
             const clauses = [];
