@@ -11,7 +11,7 @@ const semver = require('semver');
 const { exec, spawn } = require('child_process');
 
 // For the Baha'i Text Annotation Chrome Extension, routes starting ~ line 700
-const MIN_CLIENT_VERSION = '2.5.1';
+const MIN_CLIENT_VERSION = '2.7.0';
 
 // AWS SDK
 const { S3Client, ListObjectsV2Command } = require("@aws-sdk/client-s3");
