@@ -550,7 +550,9 @@ html[data-theme="dark"] {
        ========================================= */
        
     /* Traffic Header & Nav */
-    h2 {
+    #traffic-summary h2,
+    #monthly-history h2,
+    #daily-history h2 {
         background-color: #2d2d3a;
         color: #e0e0e0;
     }
@@ -723,6 +725,10 @@ html[data-theme="dark"] {
     }
 
     /* Carousel / Slideshow */
+    .carousel-heading {
+        color: #66b3ff;
+    }
+
     .carousel-container {
         background-color: #1e1e1e;
         border-color: #444;

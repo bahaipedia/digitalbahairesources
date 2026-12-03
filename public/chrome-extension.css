@@ -78,6 +78,11 @@
 }
 
 /* Slideshow container */
+.carousel-heading {
+    text-align: center;
+    color: #005bb5;
+}
+
 .carousel-container {
     max-width: 850px;
     position: relative;
