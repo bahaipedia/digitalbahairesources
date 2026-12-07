@@ -133,11 +133,23 @@ const authenticateExtension = (req, res, next) => {
     if (!authHeader) return res.status(401).json({ error: 'No token provided' });
 
     const token = authHeader.split(' ')[1]; // Bearer <token>
-    jwt.verify(token, JWT_SECRET, (err, user) => {
+    jwt.verify(token, JWT_SECRET, async (err, user) => {
         if (err) return res.status(403).json({ error: 'Invalid token' });
         if (user.is_guest) return res.status(403).json({ error: 'Read-only session' });
-        req.user = user;
-        next();
+        try {
+            const { rows } = await metadataPool.query(
+                "SELECT id, role FROM knowledge.api_users WHERE id = $1 LIMIT 1",
+                [user.uid]
+            );
+            if (rows.length === 0) {
+                return res.status(401).json({ error: 'Account no longer active. Please sign in again.' });
+            }
+            req.user = { ...user, role: rows[0].role || user.role };
+            next();
+        } catch (dbErr) {
+            console.error("[Auth] User verification query failed:", dbErr.message);
+            return res.status(500).json({ error: 'Authentication verification error' });
+        }
     });
 };
 
@@ -162,26 +174,40 @@ const authenticateExtensionRead = async (req, res, next) => {
     }
 
     const token = authHeader.split(' ')[1];
-    jwt.verify(token, JWT_SECRET, (err, user) => {
+    jwt.verify(token, JWT_SECRET, async (err, user) => {
         if (err) return res.status(403).json({ error: 'Invalid token' });
 
-        const isOwner = (user.uid === showcaseId) || (user.role === 'admin');
-        if (wantsShowcase && !isOwner) {
-            req.user = {
-                uid: showcaseId,
-                actual_uid: user.uid,
-                role: 'guest',
-                is_guest: true,
-                is_showcase: true
-            };
-        } else {
-            req.user = {
-                ...user,
-                is_guest: false,
-                is_showcase: isOwner
-            };
+        try {
+            const { rows } = await metadataPool.query(
+                "SELECT id, role FROM knowledge.api_users WHERE id = $1 LIMIT 1",
+                [user.uid]
+            );
+            if (rows.length === 0) {
+                return res.status(401).json({ error: 'Account no longer active.' });
+            }
+            const liveRole = rows[0].role || user.role;
+            const isOwner = (user.uid === showcaseId) || (liveRole === 'admin');
+            if (wantsShowcase && !isOwner) {
+                req.user = {
+                    uid: showcaseId,
+                    actual_uid: user.uid,
+                    role: 'guest',
+                    is_guest: true,
+                    is_showcase: true
+                };
+            } else {
+                req.user = {
+                    ...user,
+                    role: liveRole,
+                    is_guest: false,
+                    is_showcase: isOwner
+                };
+            }
+            next();
+        } catch (dbErr) {
+            console.error("[Auth] Read user verification query failed:", dbErr.message);
+            return res.status(500).json({ error: 'Authentication verification error' });
         }
-        next();
     });
 };
 
