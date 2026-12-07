@@ -1041,6 +1041,68 @@ const requireClientVersion = (req, res, next) => {
 
 // AUTH HANDSHAKE: Verify Bahai.chat credentials and issue Extension API JWT
 const BAHAICHAT_AUTH_URL = process.env.BAHAICHAT_AUTH_URL || 'https://bahai.chat/api/auth/extension-login';
+const BAHAICHAT_GOOGLE_REDEEM_URL =
+    process.env.BAHAICHAT_GOOGLE_REDEEM_URL ||
+    BAHAICHAT_AUTH_URL.replace(/\/extension-login\/?$/, '/extension-google-redeem');
+
+async function upsertAndIssueExtensionSession(chatUser) {
+    const chatUserId = Number(chatUser.id);
+    const chatEmail = String(chatUser.email).trim();
+    const incomingRole = ['admin', 'curator', 'user'].includes(chatUser.role) ? chatUser.role : 'user';
+
+    // Upsert User in PostgreSQL `knowledge.api_users` (matching bahaichat_user_id or pre-linked email)
+    const { rows: existingRows } = await metadataPool.query(
+        `SELECT id, role, email, allow_tag_ai_training
+         FROM knowledge.api_users
+         WHERE bahaichat_user_id = $1 OR LOWER(email) = LOWER($2)
+         ORDER BY (bahaichat_user_id = $1) DESC
+         LIMIT 1`,
+        [chatUserId, chatEmail]
+    );
+
+    let userRow;
+    if (existingRows.length > 0) {
+        const existing = existingRows[0];
+        const effectiveRole = (existing.role === 'admin' || incomingRole === 'admin')
+            ? 'admin'
+            : (existing.role === 'curator' ? 'curator' : incomingRole);
+        const { rows: updatedRows } = await metadataPool.query(
+            `UPDATE knowledge.api_users
+             SET bahaichat_user_id = $1, email = $2, role = $3
+             WHERE id = $4
+             RETURNING id, role, email, allow_tag_ai_training`,
+            [chatUserId, chatEmail, effectiveRole, existing.id]
+        );
+        userRow = updatedRows[0];
+    } else {
+        const { rows: insertedRows } = await metadataPool.query(
+            `INSERT INTO knowledge.api_users (bahaichat_user_id, email, role)
+             VALUES ($1, $2, $3)
+             RETURNING id, role, email, allow_tag_ai_training`,
+            [chatUserId, chatEmail, incomingRole]
+        );
+        userRow = insertedRows[0];
+    }
+
+    const showcaseId = await getShowcaseUserId();
+    const isShowcaseOwner = (userRow.id === showcaseId) || (userRow.role === 'admin');
+    const token = jwt.sign({
+        uid: userRow.id,
+        bahaichat_id: chatUserId,
+        email: userRow.email,
+        role: userRow.role
+    }, JWT_SECRET, { expiresIn: '30d' });
+
+    return {
+        token,
+        uid: userRow.id,
+        email: userRow.email,
+        username: userRow.email,
+        role: userRow.role,
+        is_showcase_owner: isShowcaseOwner,
+        allow_tag_ai_training: userRow.allow_tag_ai_training !== false
+    };
+}
 
 app.post('/auth/verify-session', requireClientVersion, async (req, res) => {
     const rawEmail = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
@@ -1073,69 +1135,55 @@ app.post('/auth/verify-session', requireClientVersion, async (req, res) => {
             return res.status(401).json({ error: "Invalid credentials." });
         }
 
-        const chatUserId = Number(chatUser.id);
-        const chatEmail = String(chatUser.email).trim();
-        const incomingRole = ['admin', 'curator', 'user'].includes(chatUser.role) ? chatUser.role : 'user';
-
-        // 2. Upsert User in PostgreSQL `knowledge.api_users` (matching bahaichat_user_id or pre-linked email)
-        const { rows: existingRows } = await metadataPool.query(
-            `SELECT id, role, email, allow_tag_ai_training
-             FROM knowledge.api_users
-             WHERE bahaichat_user_id = $1 OR LOWER(email) = LOWER($2)
-             ORDER BY (bahaichat_user_id = $1) DESC
-             LIMIT 1`,
-            [chatUserId, chatEmail]
-        );
-
-        let userRow;
-        if (existingRows.length > 0) {
-            const existing = existingRows[0];
-            const effectiveRole = (existing.role === 'admin' || incomingRole === 'admin')
-                ? 'admin'
-                : (existing.role === 'curator' ? 'curator' : incomingRole);
-            const { rows: updatedRows } = await metadataPool.query(
-                `UPDATE knowledge.api_users
-                 SET bahaichat_user_id = $1, email = $2, role = $3
-                 WHERE id = $4
-                 RETURNING id, role, email, allow_tag_ai_training`,
-                [chatUserId, chatEmail, effectiveRole, existing.id]
-            );
-            userRow = updatedRows[0];
-        } else {
-            const { rows: insertedRows } = await metadataPool.query(
-                `INSERT INTO knowledge.api_users (bahaichat_user_id, email, role)
-                 VALUES ($1, $2, $3)
-                 RETURNING id, role, email, allow_tag_ai_training`,
-                [chatUserId, chatEmail, incomingRole]
-            );
-            userRow = insertedRows[0];
-        }
-
-        // 3. Issue JWT
-        const showcaseId = await getShowcaseUserId();
-        const isShowcaseOwner = (userRow.id === showcaseId) || (userRow.role === 'admin');
-        const token = jwt.sign({
-            uid: userRow.id,
-            bahaichat_id: chatUserId,
-            email: userRow.email,
-            role: userRow.role
-        }, JWT_SECRET, { expiresIn: '30d' });
-
-        return res.json({
-            token,
-            uid: userRow.id,
-            email: userRow.email,
-            username: userRow.email,
-            role: userRow.role,
-            is_showcase_owner: isShowcaseOwner,
-            allow_tag_ai_training: userRow.allow_tag_ai_training !== false
-        });
+        const sessionPayload = await upsertAndIssueExtensionSession(chatUser);
+        return res.json(sessionPayload);
 
     } catch (err) {
         console.error("[Auth] Login Error:", err.message);
         res.status(500).json({
             error: "Authentication system error",
             details: err.message
+        });
+    }
+});
+
+app.post('/auth/google-extension-exchange', requireClientVersion, async (req, res) => {
+    const sessionId = typeof req.body?.session_id === 'string' ? req.body.session_id.trim() : '';
+    const verifier = typeof req.body?.verifier === 'string' ? req.body.verifier.trim() : '';
+
+    if (!/^[0-9a-f]{32}$/.test(sessionId) || !/^[0-9a-f]{64}$/.test(verifier)) {
+        return res.status(400).json({ status: 'error', error: 'Invalid Google sign-in session.' });
+    }
+
+    try {
+        const redeemRes = await axios.post(
+            BAHAICHAT_GOOGLE_REDEEM_URL,
+            { session_id: sessionId, verifier },
+            { timeout: 15000, validateStatus: () => true }
+        );
+
+        if (redeemRes.status === 202 || redeemRes.data?.status === 'pending') {
+            return res.status(202).json({ status: 'pending' });
+        }
+
+        if (redeemRes.status !== 200 || !redeemRes.data?.id || !redeemRes.data?.email) {
+            const status = redeemRes.status >= 400 && redeemRes.status < 500 ? redeemRes.status : 401;
+            return res.status(status).json({
+                status: 'error',
+                error: redeemRes.data?.error || 'Google sign-in could not be verified.'
+            });
+        }
+
+        const sessionPayload = await upsertAndIssueExtensionSession(redeemRes.data);
+        return res.json({
+            status: 'ok',
+            ...sessionPayload
+        });
+    } catch (err) {
+        console.error("[Auth] Google Extension Exchange Error:", err.message);
+        return res.status(500).json({
+            status: 'error',
+            error: 'Authentication system error'
         });
     }
 });
