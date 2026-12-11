@@ -1,0 +1,14 @@
+# robots.txt for https://digitalbahairesources.org
+
+User-agent: BahaichatAuditBot
+Disallow: /api/
+Disallow: /webhook
+Disallow: /test-robots-blocked
+Allow: /test-
+Allow: /
+
+User-agent: *
+Disallow: /api/
+Disallow: /webhook
+Disallow: /test-
+Allow: /

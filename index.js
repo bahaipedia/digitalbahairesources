@@ -2452,6 +2452,9 @@ app.post('/api/auto-annotate', (req, res) => {
     py.stdin.end();
 });
 
+// BahaichatAuditBot QA & Security Simulation Routes (noindex, toggleable via ENABLE_AUDIT_TEST_PAGES=0)
+app.use('/', require('./routes/audit-test-pages'));
+
 // END //
 app.listen(PORT, () => {
     console.log(`Primary site running at http://localhost:${PORT}`);
