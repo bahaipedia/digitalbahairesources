@@ -11,11 +11,56 @@
 <body>
     <%- include('partials/header', { mini: false }) %>
     <main>
-        <section class="content-area content-area--wide">
+        <section class="content-area content-area--wide extension-page">
             <div class="extension-hero">
                 <div class="eyebrow">Chrome Browser Extension</div>
                 <h1>Deepen Your Study</h1>
                 <p class="hero-text">An interactive sidebar for the Bahá’í reference libraries, designed to help you organize concepts and surface hidden gems for the research community.</p>
+
+                <div class="carousel-container">
+                    <div class="carousel-tabs" role="tablist" aria-label="Extension tabs">
+                        <button type="button" class="carousel-tab" onclick="currentSlide(1)">1. Tagging</button>
+                        <button type="button" class="carousel-tab" onclick="currentSlide(2)">2. Label Items</button>
+                        <button type="button" class="carousel-tab" onclick="currentSlide(3)">3. Q&amp;A</button>
+                        <button type="button" class="carousel-tab" onclick="currentSlide(4)">4. Relationships</button>
+                    </div>
+
+                    <div class="carousel-slide fade">
+                        <img src="https://raw.githubusercontent.com/bahaipedia/digitalbahairesources/refs/heads/main/public/images/chrome-extension-tags.png" alt="Screenshot of Tagging Tab">
+                        <div class="slide-caption">
+                            <h3>Tab 1: The Tagging Interface</h3>
+                            <p>This tab allows you to highlight text on bahai.org/library or bahai.works, and assign an existing tag or create a new one. You can see your existing tags for quick access.</p>
+                        </div>
+                    </div>
+                
+                    <div class="carousel-slide fade">
+                        <img src="https://raw.githubusercontent.com/bahaipedia/digitalbahairesources/refs/heads/main/public/images/chrome-extension-label.png" alt="Screenshot of Hierarchy Tab">
+                        <div class="slide-caption">
+                            <h3>Tab 2: Label items</h3>
+                            <p>Use this tab when viewing large periodicals like Star of the West. Define the boundaries of specific items (e.g., a Tablet, a letter) and categorize its type to help researchers find it later.</p>
+                        </div>
+                    </div>
+                
+                    <div class="carousel-slide fade">
+                        <img src="https://raw.githubusercontent.com/bahaipedia/digitalbahairesources/refs/heads/main/public/images/chrome-extension-qanda.png" alt="Screenshot of Item Identifier Tab">
+                        <div class="slide-caption">
+                            <h3>Tab 3: Questions and Answers</h3>
+                            <p>Use this tab when viewing documents that contain authoritative answers from the Bahá’í writings. When a user on bahai.chat asks a question already answered in the Bahá’í Writings, these identifications are how we direct them to the exact answer they are looking for.</p>
+                        </div>
+                    </div>
+
+                    <div class="carousel-slide fade">
+                        <img src="https://raw.githubusercontent.com/bahaipedia/digitalbahairesources/refs/heads/main/public/images/chrome-extension-link.png" alt="Screenshot of Settings Tab">
+                        <div class="slide-caption">
+                            <h3>Tab 4: Links and Relationships</h3>
+                            <p>Use this tab to connect a commentary to the tablet or item it refers to. These connections allow us to gather the most relevant information when questions touch on these works.</p>
+                        </div>
+                    </div>
+                
+                    <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
+                    <a class="next" onclick="plusSlides(1)">&#10095;</a>
+                </div>
+
                 <a href="https://chromewebstore.google.com/detail/bah%C3%A1%E2%80%99%C3%AD-text-annotation-to/pkicpjodacifjhdmnagelejplaeojdjo" target="_blank" rel="noopener" class="btn-primary cta-button">Add to Chrome ↗</a>
             </div>
 
@@ -36,47 +81,6 @@
                     <h2>Powering the Future</h2>
                     <p>Your categorized study notes do more than organize your own thoughts—they improve the collective intelligence of the community. This data directly enhances the hybrid RAG AI at <a href="https://bahai.chat">Bahai.chat</a>, helping it provide more accurate and context-aware answers.</p>
                 </div>
-            </div>
-
-            <hr class="divider" style="margin-top: 50px;">
-
-            <h2 class="carousel-heading">Look Inside the Extension</h2>
-            
-            <div class="carousel-container">
-                <div class="carousel-slide fade">
-                    <img src="https://raw.githubusercontent.com/bahaipedia/digitalbahairesources/refs/heads/main/public/images/chrome-extension-tags.png" alt="Screenshot of Tagging Tab">
-                    <div class="slide-caption">
-                        <h3>Tab 1: The Tagging Interface</h3>
-                        <p>This tab allows you to highlight text on bahai.org/library or bahai.works, and assign an existing tag or create a new one. You can see your existing tags for quick access.</p>
-                    </div>
-                </div>
-            
-                <div class="carousel-slide fade">
-                    <img src="https://raw.githubusercontent.com/bahaipedia/digitalbahairesources/refs/heads/main/public/images/chrome-extension-label.png" alt="Screenshot of Hierarchy Tab">
-                    <div class="slide-caption">
-                        <h3>Tab 2: Label items</h3>
-                        <p>Use this tab when viewing large periodicals like Star of the West. Define the boundaries of specific items (e.g., a Tablet, a letter) and categorize its type to help researchers find it later.</p>
-                    </div>
-                </div>
-            
-                <div class="carousel-slide fade">
-                    <img src="https://raw.githubusercontent.com/bahaipedia/digitalbahairesources/refs/heads/main/public/images/chrome-extension-qanda.png" alt="Screenshot of Item Identifier Tab">
-                    <div class="slide-caption">
-                        <h3>Tab 3: Questions and Answers</h3>
-                        <p>Use this tab when viewing documents that contain authoritative answers from the Bahá’í writings. When a user on bahai.chat asks a question already answered in the Bahá’í Writings, these identifications are how we direct them to the exact answer they are looking for.</p>
-                    </div>
-                </div>
-
-                 <div class="carousel-slide fade">
-                    <img src="https://raw.githubusercontent.com/bahaipedia/digitalbahairesources/refs/heads/main/public/images/chrome-extension-link.png" alt="Screenshot of Settings Tab">
-                    <div class="slide-caption">
-                        <h3>Tab 4: Links and Relationships</h3>
-                        <p>Use this tab to connect a commentary to the tablet or item it refers to. These connections allow us to gather the most relavent information when questions touch on these works.</p>
-                    </div>
-                </div>
-            
-                <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
-                <a class="next" onclick="plusSlides(1)">&#10095;</a>
             </div>
 
         </section>
@@ -100,10 +104,14 @@
         function showSlides(n) {
         let i;
         let slides = document.getElementsByClassName("carousel-slide");
+        let tabs = document.getElementsByClassName("carousel-tab");
         if (n > slides.length) {slideIndex = 1}
         if (n < 1) {slideIndex = slides.length}
         for (i = 0; i < slides.length; i++) {
             slides[i].style.display = "none";
+        }
+        for (i = 0; i < tabs.length; i++) {
+            tabs[i].classList.toggle("active", i === slideIndex - 1);
         }
         slides[slideIndex-1].style.display = "block";
         }
