@@ -429,7 +429,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Function to generate consistent colors
     const getColor = (index) => {
-        const colors = ['#2563eb', '#0ea5e9', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899'];
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const colors = isDark
+            ? ['#fbbf24', '#34d399', '#f472b6', '#38bdf8', '#a78bfa', '#fb923c']
+            : ['#2563eb', '#d97706', '#059669', '#e11d48', '#7c3aed', '#ea580c'];
         return colors[index % colors.length];
     };
 

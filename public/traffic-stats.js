@@ -405,8 +405,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
         const textColor = isDark ? '#e2e8f0' : '#0f172a';
-        const mutedColor = isDark ? '#94a3b8' : '#475569';
-        const borderColor = isDark ? '#131b2e' : '#ffffff';
+        const mutedColor = isDark ? '#cbd5e1' : '#475569';
+        const borderColor = isDark ? '#111827' : '#f1f5f9';
+        const sliceColors = isDark
+            ? ['#fbbf24', '#34d399', '#f472b6', '#38bdf8', '#a78bfa', '#cbd5e1']
+            : ['#2563eb', '#f59e0b', '#10b981', '#e11d48', '#8b5cf6', '#94a3b8'];
 
         return new Chart(canvas, {
             type: 'doughnut',
@@ -414,7 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 labels: chartData.map(item => item.label), 
                 datasets: [{
                     data: chartData.map(item => Number(item.value) || 0),
-                    backgroundColor: ['#1d4ed8', '#0ea5e9', '#6366f1', '#14b8a6', '#f59e0b', '#94a3b8'],
+                    backgroundColor: sliceColors,
                     borderColor: borderColor,
                     borderWidth: 2
                 }]
