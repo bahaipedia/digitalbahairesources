@@ -64,8 +64,16 @@ document.addEventListener('DOMContentLoaded', () => {
             if (data.length > 0) {
                 data.forEach((row, index) => {
                     const rank = index + 1; // Calculate rank
-                    const formattedUrl = row.url.replace(/_/g, ' '); // Replace underscores with spaces
                     const websiteName = websiteSelect.options[websiteSelect.selectedIndex].text;
+                    const rowDomain = websiteSelect.value === 'all' ? row.website_name : websiteName;
+                    const rawDisplay = row.display_url || row.url;
+                    const labelText = rowDomain === 'bahai.chat' ? rawDisplay : rawDisplay.replace(/_/g, ' ');
+                    const escapeHtml = (s) => String(s)
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;');
+                    const formattedUrl = escapeHtml(labelText);
                     const buildHref = (domain, rawPath) => {
                         if (rawPath === '/') return `https://${domain}/`;
                         return `https://${domain}/${domain === 'bahai9.com' ? 'wiki/' : ''}${rawPath}`;

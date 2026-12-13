@@ -846,6 +846,102 @@ app.get('/traffic-stats/urls', async (req, res) => {
     }
 });
 
+// 5-minute in-memory cache mapping bahai.chat featured /c/<uuid> paths <-> "example/<Title>"
+const BAHAICHAT_EXAMPLES_TTL_MS = 5 * 60 * 1000;
+let bahaichatWebsiteIdCache = null;
+let bahaichatExamplesCache = {
+    expiresAt: 0,
+    byPath: new Map(),
+    byDisplay: new Map(),
+    byDisplayLower: new Map()
+};
+let bahaichatExamplesInFlight = null;
+
+function decodeHtmlEntities(str) {
+    if (!str) return '';
+    const named = {
+        amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+        ldquo: '“', rdquo: '”', lsquo: '‘', rsquo: '’',
+        ndash: '–', mdash: '—', hellip: '…'
+    };
+    return String(str).replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (full, ent) => {
+        if (ent[0] === '#') {
+            const code = ent[1].toLowerCase() === 'x'
+                ? parseInt(ent.slice(2), 16)
+                : parseInt(ent.slice(1), 10);
+            return Number.isFinite(code) ? String.fromCodePoint(code) : full;
+        }
+        return Object.prototype.hasOwnProperty.call(named, ent) ? named[ent] : full;
+    });
+}
+
+async function isBahaiChatWebsiteId(websiteId) {
+    if (!websiteId || websiteId === 'null' || websiteId === 'all') return false;
+    if (bahaichatWebsiteIdCache === null) {
+        const [rows] = await pool.query("SELECT id FROM websites WHERE name = 'bahai.chat' LIMIT 1");
+        if (rows && rows.length > 0) {
+            bahaichatWebsiteIdCache = String(rows[0].id);
+        } else {
+            return false;
+        }
+    }
+    return String(websiteId) === bahaichatWebsiteIdCache;
+}
+
+async function getBahaiChatExampleTitleMap() {
+    const now = Date.now();
+    if (bahaichatExamplesCache.expiresAt > now) {
+        return bahaichatExamplesCache;
+    }
+    if (bahaichatExamplesInFlight) {
+        return bahaichatExamplesInFlight;
+    }
+    bahaichatExamplesInFlight = (async () => {
+        try {
+            const resp = await axios.get('https://bahai.chat/example-queries', {
+                timeout: 6000,
+                responseType: 'text'
+            });
+            const html = typeof resp.data === 'string' ? resp.data : '';
+            const byPath = new Map();
+            const byDisplay = new Map();
+            const byDisplayLower = new Map();
+            const cardRe = /<a[^>]+href="\/c\/([0-9a-fA-F-]{36})"[^>]*>([\s\S]*?)<\/a>/g;
+            let match;
+            while ((match = cardRe.exec(html)) !== null) {
+                const uuid = match[1].toLowerCase();
+                const h3Match = /<h3[^>]*>([\s\S]*?)<\/h3>/.exec(match[2]);
+                if (!h3Match) continue;
+                const cleanTitle = decodeHtmlEntities(h3Match[1].replace(/<[^>]+>/g, ''))
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                if (!cleanTitle) continue;
+                const pathKey = `c/${uuid}`;
+                let displayLabel = `example/${cleanTitle}`;
+                if (byDisplay.has(displayLabel) && byDisplay.get(displayLabel) !== pathKey) {
+                    displayLabel = `${displayLabel} (${uuid.slice(0, 8)})`;
+                }
+                byPath.set(pathKey, displayLabel);
+                byDisplay.set(displayLabel, pathKey);
+                byDisplayLower.set(displayLabel.toLowerCase(), pathKey);
+            }
+            bahaichatExamplesCache = {
+                expiresAt: Date.now() + BAHAICHAT_EXAMPLES_TTL_MS,
+                byPath,
+                byDisplay,
+                byDisplayLower
+            };
+        } catch (err) {
+            console.error('Warning: Failed to refresh bahai.chat example titles:', err.message);
+            bahaichatExamplesCache.expiresAt = Date.now() + 60 * 1000;
+        } finally {
+            bahaichatExamplesInFlight = null;
+        }
+        return bahaichatExamplesCache;
+    })();
+    return bahaichatExamplesInFlight;
+}
+
 // Serve the dynamic data for URLs
 app.get('/api/traffic-stats/urls', async (req, res) => {
     try {
@@ -891,6 +987,19 @@ app.get('/api/traffic-stats/urls', async (req, res) => {
         ];
 
         const [results] = await pool.query(query, params);
+        const isAllSites = website_id === 'null';
+        const isBahaiChat = !isAllSites && await isBahaiChatWebsiteId(website_id);
+        if ((isAllSites || isBahaiChat) && results.some(r => String(r.url || '').toLowerCase().startsWith('c/'))) {
+            const exampleMap = await getBahaiChatExampleTitleMap();
+            for (const row of results) {
+                if ((isBahaiChat || row.website_name === 'bahai.chat') && String(row.url || '').toLowerCase().startsWith('c/')) {
+                    const mapped = exampleMap.byPath.get(String(row.url).toLowerCase());
+                    if (mapped) {
+                        row.display_url = mapped;
+                    }
+                }
+            }
+        }
         res.json(results);
     } catch (err) {
         console.error(err);
@@ -945,6 +1054,37 @@ app.get('/pageview-analysis', async (req, res) => {
 app.get('/api/search-titles', async (req, res) => {
     const { term, website_id } = req.query;
     try {
+        if (await isBahaiChatWebsiteId(website_id)) {
+            const needle = String(term || '').trim().toLowerCase();
+            const [allRows] = await pool.query(
+                'SELECT DISTINCT url FROM website_url WHERE website_id = ?',
+                [website_id]
+            );
+            const exampleMap = await getBahaiChatExampleTitleMap();
+            const candidates = [];
+            const seen = new Set();
+            for (const row of allRows || []) {
+                const rawUrl = String(row.url || '');
+                const display = rawUrl.toLowerCase().startsWith('c/')
+                    ? (exampleMap.byPath.get(rawUrl.toLowerCase()) || rawUrl)
+                    : rawUrl;
+                const dispLower = display.toLowerCase();
+                if (!needle || dispLower.includes(needle) || rawUrl.toLowerCase().includes(needle)) {
+                    if (!seen.has(display)) {
+                        seen.add(display);
+                        const rank = dispLower.startsWith(needle)
+                            ? 0
+                            : (dispLower.includes(`/${needle}`) || dispLower.includes(` ${needle}`))
+                                ? 1
+                                : 2;
+                        candidates.push({ display, rank });
+                    }
+                }
+            }
+            candidates.sort((a, b) => a.rank - b.rank || a.display.localeCompare(b.display));
+            return res.json(candidates.slice(0, 10).map(c => c.display));
+        }
+
         const [results] = await pool.query(`
             SELECT DISTINCT url
             FROM website_url
@@ -973,13 +1113,25 @@ app.get('/api/pageview-data', async (req, res) => {
     try {
         // Parse the JSON string back into an array
         const titlesArray = JSON.parse(titles);
+        if (!Array.isArray(titlesArray) || titlesArray.length === 0) {
+            return res.json([]);
+        }
+
+        const isBahaiChat = await isBahaiChatWebsiteId(website_id);
+        const exampleMap = isBahaiChat ? await getBahaiChatExampleTitleMap() : null;
+        const dbTitlesArray = isBahaiChat
+            ? titlesArray.map(t => {
+                const s = String(t || '');
+                return exampleMap.byDisplay.get(s) || exampleMap.byDisplayLower.get(s.toLowerCase()) || s;
+            })
+            : titlesArray;
         
         // Calculate date boundaries
         const fromDate = `${from_year}${from_month.padStart(2, '0')}`;
         const toDate = `${to_year}${to_month.padStart(2, '0')}`;
         
         // Create placeholders for the IN clause
-        const placeholders = titlesArray.map(() => '?').join(',');
+        const placeholders = dbTitlesArray.map(() => '?').join(',');
         
         const [results] = await pool.query(`
             SELECT wu.url, wus.year, wus.month, SUM(wus.hits) as hits
@@ -990,10 +1142,17 @@ app.get('/api/pageview-data', async (req, res) => {
             AND CONCAT(wus.year, LPAD(wus.month, 2, '0')) BETWEEN ? AND ?
             GROUP BY wu.url, wus.year, wus.month
             ORDER BY wu.url, wus.year, wus.month
-        `, [website_id, ...titlesArray, fromDate, toDate]);
+        `, [website_id, ...dbTitlesArray, fromDate, toDate]);
 
         results.forEach(row => {
             row.hits = Number(row.hits);
+            if (isBahaiChat && String(row.url || '').toLowerCase().startsWith('c/')) {
+                const mapped = exampleMap.byPath.get(String(row.url).toLowerCase());
+                if (mapped) {
+                    row.target_url = row.url;
+                    row.url = mapped;
+                }
+            }
         });
         
         res.json(results);

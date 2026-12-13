@@ -293,14 +293,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const tbody = document.querySelector('#details-table tbody');
         tbody.innerHTML = ''; 
 
+        const domain = websiteSelect.options[websiteSelect.selectedIndex].text;
+        const isNonWikiApp = domain === 'bahai.chat';
         const titlesData = {};
 
         data.forEach(d => {
-            // Normalize the d.url by replacing underscores with spaces
-            const title = d.url.replace(/_/g, ' ');
+            // Normalize wiki d.url by replacing underscores with spaces; keep bahai.chat labels intact
+            const title = isNonWikiApp ? d.url : d.url.replace(/_/g, ' ');
             if (!titlesData[title]) {
                 titlesData[title] = {
-                    hits: 0
+                    hits: 0,
+                    targetUrl: d.target_url || d.url
                 };
             }
             titlesData[title].hits += d.hits;
@@ -310,18 +313,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Fetch additional data for the titles
         const additionalData = await fetchAdditionalPageData(titles);
+        const escapeHtml = (s) => String(s)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
 
         titles.forEach(title => {
             const info = titlesData[title];
             const pageData = additionalData[title] || { edits: 0, editors: 0, size: 0 };
 
             const row = document.createElement('tr');
-            const domain = websiteSelect.options[websiteSelect.selectedIndex].text;
 
-            // Properly format the title for the URL
-            const isNonWikiApp = domain === 'bahai.chat';
+            // Properly format the target path for the URL
+            const linkTarget = info.targetUrl || title;
             const formattedTitle = isNonWikiApp
-                ? (title === '/' ? '' : title.split('/').map(seg => encodeURIComponent(seg)).join('/'))
+                ? (linkTarget === '/' ? '' : linkTarget.split('/').map(seg => encodeURIComponent(seg)).join('/'))
                 : encodeURIComponent(title.replace(/ /g, '_'));
 
             // Format the size appropriately
@@ -344,7 +351,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             row.innerHTML = `
-                <td><a href="https://${domain}/${domain === 'bahai9.com' ? 'wiki/' : ''}${formattedTitle}" target="_blank">${title}</a></td>
+                <td><a href="https://${domain}/${domain === 'bahai9.com' ? 'wiki/' : ''}${formattedTitle}" target="_blank">${escapeHtml(title)}</a></td>
                 <td>${info.hits.toLocaleString()}</td>
                 <td>${Number((info.hits / monthsDiff).toFixed(2)).toLocaleString()}</td>
                 <td>${isNonWikiApp ? '—' : pageData.edits}</td>
