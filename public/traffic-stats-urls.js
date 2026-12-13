@@ -66,13 +66,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     const rank = index + 1; // Calculate rank
                     const formattedUrl = row.url.replace(/_/g, ' '); // Replace underscores with spaces
                     const websiteName = websiteSelect.options[websiteSelect.selectedIndex].text;
+                    const buildHref = (domain, rawPath) => {
+                        if (rawPath === '/') return `https://${domain}/`;
+                        return `https://${domain}/${domain === 'bahai9.com' ? 'wiki/' : ''}${rawPath}`;
+                    };
 
                     if (websiteSelect.value === 'all') {
                         tableBody.innerHTML += `
                             <tr>
                                 <td class="rank-data">${rank}</td>
                                 <td>${row.website_name}</td>
-                                <td><a href="https://${row.website_name}/${row.website_name === 'bahai9.com' ? 'wiki/' : ''}${row.url}" target="_blank">${formattedUrl}</a></td>
+                                <td><a href="${buildHref(row.website_name, row.url)}" target="_blank">${formattedUrl}</a></td>
                                 <td class="hits-data">${Number(row.total_hits)?.toLocaleString() || 0}</td>
                             </tr>
                         `;
@@ -80,7 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         tableBody.innerHTML += `
                             <tr>
                                 <td class="rank-data">${rank}</td>
-                                <td><a href="https://${websiteName}/${websiteName === 'bahai9.com' ? 'wiki/' : ''}${row.url}" target="_blank">${formattedUrl}</a></td>
+                                <td><a href="${buildHref(websiteName, row.url)}" target="_blank">${formattedUrl}</a></td>
                                 <td class="hits-data">${Number(row.total_hits)?.toLocaleString() || 0}</td>
                                 <td class="entry-data">${Number(row.total_entry)?.toLocaleString() || 0}</td>
                                 <td class="exit-data">${Number(row.total_exit)?.toLocaleString() || 0}</td>

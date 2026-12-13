@@ -207,6 +207,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const fetchAdditionalPageData = async (titles) => {
         const domain = websiteSelect.options[websiteSelect.selectedIndex].text;
+        if (domain === 'bahai.chat') {
+            return {};
+        }
         const apiUrl = `https://${domain}/api.php`;
 
         const resultData = {};
@@ -316,13 +319,18 @@ document.addEventListener('DOMContentLoaded', () => {
             const domain = websiteSelect.options[websiteSelect.selectedIndex].text;
 
             // Properly format the title for the URL
-            const formattedTitle = encodeURIComponent(title.replace(/ /g, '_'));
+            const isNonWikiApp = domain === 'bahai.chat';
+            const formattedTitle = isNonWikiApp
+                ? (title === '/' ? '' : title.split('/').map(seg => encodeURIComponent(seg)).join('/'))
+                : encodeURIComponent(title.replace(/ /g, '_'));
 
             // Format the size appropriately
             let sizeInBytes = pageData.size;
             let sizeDisplay;
 
-            if (sizeInBytes >= 1024 * 1024) {
+            if (isNonWikiApp) {
+                sizeDisplay = '—';
+            } else if (sizeInBytes >= 1024 * 1024) {
                 // Display in MB
                 let sizeInMB = sizeInBytes / (1024 * 1024);
                 sizeDisplay = `${Number(sizeInMB.toFixed(2)).toLocaleString()} MB`;
@@ -339,8 +347,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td><a href="https://${domain}/${domain === 'bahai9.com' ? 'wiki/' : ''}${formattedTitle}" target="_blank">${title}</a></td>
                 <td>${info.hits.toLocaleString()}</td>
                 <td>${Number((info.hits / monthsDiff).toFixed(2)).toLocaleString()}</td>
-                <td>${pageData.edits}</td>
-                <td>${pageData.editors}</td>
+                <td>${isNonWikiApp ? '—' : pageData.edits}</td>
+                <td>${isNonWikiApp ? '—' : pageData.editors}</td>
                 <td>${sizeDisplay}</td>
             `;
             tbody.appendChild(row);
