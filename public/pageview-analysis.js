@@ -30,16 +30,33 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
+    let inPopstate = false;
+    const defaults = {
+        website: websiteSelect.value,
+        fromYear: fromYearSelect.value,
+        fromMonth: fromMonthSelect.value,
+        toYear: toYearSelect.value,
+        toMonth: toMonthSelect.value
+    };
+
     const updateURL = () => {
-        const params = new URLSearchParams({
-            website_id: websiteSelect.value,
-            titles: JSON.stringify(selectedTitles),
-            from_year: fromYearSelect.value,
-            from_month: fromMonthSelect.value,
-            to_year: toYearSelect.value,
-            to_month: toMonthSelect.value
-        });
-        window.history.pushState({}, '', `${location.pathname}?${params}`);
+        if (inPopstate) return;
+        const params = new URLSearchParams();
+        const domainName = websiteSelect.options[websiteSelect.selectedIndex]?.text?.trim();
+        if (domainName) {
+            params.set('website', domainName);
+        }
+        if (selectedTitles.length > 0) {
+            params.set('titles', JSON.stringify(selectedTitles));
+        }
+        params.set('from_year', fromYearSelect.value);
+        params.set('from_month', fromMonthSelect.value);
+        params.set('to_year', toYearSelect.value);
+        params.set('to_month', toMonthSelect.value);
+        const nextUrl = `${location.pathname}?${params.toString()}`;
+        if (nextUrl !== `${location.pathname}${location.search}`) {
+            window.history.pushState({}, '', nextUrl);
+        }
     };
 
     // Function to fetch autocomplete suggestions
@@ -161,42 +178,74 @@ document.addEventListener('DOMContentLoaded', () => {
         updateDetailsTable(data, monthsDiff);
     };
 
+    const selectOptionMatch = (selectEl, rawVal, fallbackVal) => {
+        if (!rawVal) {
+            selectEl.value = fallbackVal;
+            return false;
+        }
+        const needle = String(rawVal).trim().toLowerCase();
+        const normInt = String(parseInt(rawVal, 10));
+        for (const opt of selectEl.options) {
+            if (
+                opt.value.toLowerCase() === needle ||
+                opt.text.trim().toLowerCase() === needle ||
+                opt.value === normInt
+            ) {
+                selectEl.value = opt.value;
+                return true;
+            }
+        }
+        selectEl.value = fallbackVal;
+        return false;
+    };
+
     const applyStateFromURL = () => {
         const params = new URLSearchParams(window.location.search);
-        const websiteId = params.get('website_id');
-        const titles = JSON.parse(params.get('titles') || '[]');
-        const fromYear = params.get('from_year');
-        const fromMonth = params.get('from_month');
-        const toYear = params.get('to_year');
-        const toMonth = params.get('to_month');
+        const websiteParam = params.get('website') || params.get('website_id');
+        let titles = [];
+        try {
+            const parsed = JSON.parse(params.get('titles') || '[]');
+            if (Array.isArray(parsed)) titles = parsed;
+        } catch {}
 
-        if (websiteId) websiteSelect.value = websiteId;
-        if (titles.length) selectedTitles = titles;
-        if (fromYear) fromYearSelect.value = fromYear;
-        if (fromMonth) fromMonthSelect.value = fromMonth;
-        if (toYear) toYearSelect.value = toYear;
-        if (toMonth) toMonthSelect.value = toMonth;
+        const matchedWebsite = selectOptionMatch(websiteSelect, websiteParam, defaults.website);
+        selectOptionMatch(fromYearSelect, params.get('from_year'), defaults.fromYear);
+        selectOptionMatch(fromMonthSelect, params.get('from_month'), defaults.fromMonth);
+        selectOptionMatch(toYearSelect, params.get('to_year'), defaults.toYear);
+        selectOptionMatch(toMonthSelect, params.get('to_month'), defaults.toMonth);
 
+        selectedTitles = titles;
         displaySelectedTitles();
-        renderChart();
+
+        const hasExplicitState = Boolean(matchedWebsite || titles.length > 0);
+        if (titles.length > 0) {
+            renderChart();
+        } else {
+            if (chart) chart.destroy();
+            document.getElementById('total-pageviews').textContent = '';
+            document.getElementById('monthly-average').textContent = '';
+            const tbody = document.querySelector('#details-table tbody');
+            if (tbody) tbody.innerHTML = '';
+        }
+        return hasExplicitState;
     };
 
     // Apply state on page load
-    applyStateFromURL();
+    const hasInitialUrlState = applyStateFromURL();
 
-    // Fetch and render default data when the page loads
+    // Fetch and render default data when the page loads with no explicit URL params
     const fetchAndRenderDefaultData = async () => {
-        if (selectedTitles.length === 0) {
-            const defaultWebsiteId = 'bahaipedia.org';
+        if (!hasInitialUrlState && selectedTitles.length === 0) {
+            selectOptionMatch(websiteSelect, 'bahaipedia.org', defaults.website);
             const defaultTitles = ['Nine Year Plan (2022-2031)']; 
             const currentYear = new Date().getFullYear();
             const currentMonth = new Date().getMonth() + 1;
 
             // Set default date range to the last 12 months
-            fromYearSelect.value = currentYear - 1;
-            fromMonthSelect.value = currentMonth;
-            toYearSelect.value = currentYear;
-            toMonthSelect.value = currentMonth;
+            selectOptionMatch(fromYearSelect, String(currentYear - 1), defaults.fromYear);
+            selectOptionMatch(fromMonthSelect, String(currentMonth), defaults.fromMonth);
+            selectOptionMatch(toYearSelect, String(currentYear), defaults.toYear);
+            selectOptionMatch(toMonthSelect, String(currentMonth), defaults.toMonth);
 
             // Set default website and titles
             selectedTitles = defaultTitles;
@@ -426,6 +475,8 @@ document.addEventListener('DOMContentLoaded', () => {
         autocompleteList.innerHTML = '';
         if (chart) chart.destroy();
         displaySelectedTitles();
+        document.getElementById('total-pageviews').textContent = '';
+        document.getElementById('monthly-average').textContent = '';
 
         // Clear the details table
         const tbody = document.querySelector('#details-table tbody');
@@ -446,6 +497,15 @@ document.addEventListener('DOMContentLoaded', () => {
     titleInput.addEventListener('blur', updateURL);
     [fromMonthSelect, fromYearSelect, toMonthSelect, toYearSelect].forEach(select => {
         select.addEventListener('change', updateURL);
+    });
+
+    window.addEventListener('popstate', () => {
+        inPopstate = true;
+        const hadState = applyStateFromURL();
+        if (!hadState) {
+            fetchAndRenderDefaultData();
+        }
+        inPopstate = false;
     });
 
     // Initialize the chart with default data

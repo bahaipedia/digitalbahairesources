@@ -875,6 +875,32 @@ function decodeHtmlEntities(str) {
     });
 }
 
+function humanizeBareUrlTitle(rawTitle) {
+    const trimmed = String(rawTitle || '').trim();
+    if (!trimmed) return '';
+    const unwrapped = trimmed.replace(/^<([a-zA-Z][a-zA-Z0-9+.-]*:\/\/[^\s<>]+)>$/, '$1');
+    if (!/^https?:\/\/\S+$/i.test(unwrapped)) {
+        return trimmed;
+    }
+    try {
+        const parsed = new URL(unwrapped);
+        const host = parsed.hostname.replace(/^www\./i, '').toLowerCase();
+        let rawSlug = parsed.searchParams.get('title') || parsed.pathname || '';
+        rawSlug = rawSlug.replace(/^\/+|\/+$/g, '');
+        if (rawSlug.toLowerCase().startsWith('wiki/')) {
+            rawSlug = rawSlug.slice(5);
+        }
+        let decoded = rawSlug;
+        try {
+            decoded = decodeURIComponent(rawSlug);
+        } catch {}
+        const cleanPage = decoded.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+        return cleanPage ? `Fact-Check: ${cleanPage} (${host})` : `Fact-Check: ${host}`;
+    } catch {
+        return trimmed;
+    }
+}
+
 async function isBahaiChatWebsiteId(websiteId) {
     if (!websiteId || websiteId === 'null' || websiteId === 'all') return false;
     if (bahaichatWebsiteIdCache === null) {
@@ -912,9 +938,10 @@ async function getBahaiChatExampleTitleMap() {
                 const uuid = match[1].toLowerCase();
                 const h3Match = /<h3[^>]*>([\s\S]*?)<\/h3>/.exec(match[2]);
                 if (!h3Match) continue;
-                const cleanTitle = decodeHtmlEntities(h3Match[1].replace(/<[^>]+>/g, ''))
+                const rawCleanTitle = decodeHtmlEntities(h3Match[1].replace(/<[^>]+>/g, ''))
                     .replace(/\s+/g, ' ')
                     .trim();
+                const cleanTitle = humanizeBareUrlTitle(rawCleanTitle);
                 if (!cleanTitle) continue;
                 const pathKey = `c/${uuid}`;
                 let displayLabel = `example/${cleanTitle}`;

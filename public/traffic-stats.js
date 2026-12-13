@@ -1,3 +1,105 @@
+/* Shareable URL state sync (?website=bahai.chat&server=...&year=2026&month=12&metric=...) */
+document.addEventListener('DOMContentLoaded', () => {
+    const websiteSelect = document.getElementById('website-select');
+    const serverSelect = document.getElementById('server-select');
+    const yearSelect = document.getElementById('year-select');
+    const monthSelect = document.getElementById('month-select');
+    const metricSelect = document.getElementById('metric-select');
+
+    const defaults = {
+        website: websiteSelect.value,
+        server: serverSelect.value,
+        year: yearSelect.value,
+        month: monthSelect.value,
+        metric: metricSelect ? metricSelect.value : 'unique_visitors'
+    };
+
+    const selectByLabelOrValue = (selectEl, rawVal, fallbackVal) => {
+        if (!selectEl) return;
+        if (!rawVal) {
+            selectEl.value = fallbackVal;
+            return;
+        }
+        const needle = String(rawVal).trim().toLowerCase();
+        for (const opt of selectEl.options) {
+            if (opt.value.toLowerCase() === needle || opt.text.trim().toLowerCase() === needle) {
+                selectEl.value = opt.value;
+                return;
+            }
+        }
+        selectEl.value = fallbackVal;
+    };
+
+    const selectNumericOption = (selectEl, rawVal, fallbackVal) => {
+        if (!rawVal) {
+            selectEl.value = fallbackVal;
+            return;
+        }
+        const norm = String(parseInt(rawVal, 10));
+        for (const opt of selectEl.options) {
+            if (opt.value === String(rawVal) || opt.value === norm) {
+                selectEl.value = opt.value;
+                return;
+            }
+        }
+        selectEl.value = fallbackVal;
+    };
+
+    const applyUrlToControls = () => {
+        const params = new URLSearchParams(window.location.search);
+        selectByLabelOrValue(
+            websiteSelect,
+            params.get('website') || params.get('website_id'),
+            defaults.website
+        );
+        selectByLabelOrValue(
+            serverSelect,
+            params.get('server') || params.get('server_id'),
+            defaults.server
+        );
+        selectNumericOption(yearSelect, params.get('year'), defaults.year);
+        selectNumericOption(monthSelect, params.get('month'), defaults.month);
+        if (metricSelect) {
+            selectByLabelOrValue(metricSelect, params.get('metric'), defaults.metric);
+        }
+    };
+
+    let inPopstate = false;
+    const syncOverviewQuery = () => {
+        if (inPopstate) return;
+        const next = new URLSearchParams();
+        if (websiteSelect.value !== 'all') {
+            next.set('website', websiteSelect.options[websiteSelect.selectedIndex].text.trim());
+        }
+        if (serverSelect.value !== 'all') {
+            next.set('server', serverSelect.options[serverSelect.selectedIndex].text.trim());
+        }
+        next.set('year', yearSelect.value);
+        next.set('month', monthSelect.value);
+        if (metricSelect && metricSelect.value !== 'unique_visitors') {
+            next.set('metric', metricSelect.value);
+        }
+        const qs = next.toString();
+        const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+        if (nextUrl !== `${window.location.pathname}${window.location.search}`) {
+            window.history.pushState({}, '', nextUrl);
+        }
+    };
+
+    applyUrlToControls();
+
+    [websiteSelect, serverSelect, yearSelect, monthSelect, metricSelect]
+        .filter(Boolean)
+        .forEach(sel => sel.addEventListener('change', syncOverviewQuery));
+
+    window.addEventListener('popstate', () => {
+        inPopstate = true;
+        applyUrlToControls();
+        window.dispatchEvent(new Event('traffic-overview:refresh'));
+        inPopstate = false;
+    });
+});
+
 /* Build the dynamic headers */
 document.addEventListener('DOMContentLoaded', () => {
     const monthSelect = document.getElementById('month-select');
@@ -31,6 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Attach event listeners
     monthSelect.addEventListener('change', updateHeaders);
     yearSelect.addEventListener('change', updateHeaders);
+    window.addEventListener('traffic-overview:refresh', updateHeaders);
 
     // Initial update on page load
     updateHeaders();
@@ -88,6 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
     [websiteSelect, serverSelect, yearSelect, monthSelect].forEach(select => {
         select.addEventListener('change', fetchData);
     });
+    window.addEventListener('traffic-overview:refresh', fetchData);
 
     // Fetch data on page load
     fetchData();
@@ -156,6 +260,7 @@ document.addEventListener('DOMContentLoaded', () => {
     websiteSelect.addEventListener('change', fetchMonthlyHistory);
     serverSelect.addEventListener('change', fetchMonthlyHistory);
     yearSelect.addEventListener('change', fetchMonthlyHistory);
+    window.addEventListener('traffic-overview:refresh', fetchMonthlyHistory);
 
     // Initial fetch
     fetchMonthlyHistory();
@@ -224,6 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
     [websiteSelect, serverSelect, yearSelect, monthSelect].forEach(select => {
         select.addEventListener('change', fetchDailyHistory);
     });
+    window.addEventListener('traffic-overview:refresh', fetchDailyHistory);
 
     // Fetch data on page load
     fetchDailyHistory();
@@ -289,6 +395,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Event listener for metric dropdown change
     metricSelect.addEventListener('change', fetchChartData);
+    window.addEventListener('traffic-overview:refresh', fetchChartData);
 
     // Initial Fetch
     fetchChartData();
