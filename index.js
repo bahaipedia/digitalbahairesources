@@ -590,9 +590,44 @@ app.get('/traffic-stats', async (req, res) => {
 
 // API route to fetch "summary" stats dynamically
 app.get('/api/traffic-stats', async (req, res) => {
-    const { website_id, server_id, year, month } = req.query;
+    const { website_id, server_id, year, month, window: timeWindow } = req.query;
+    const websiteParam = (!website_id || website_id === 'null') ? null : website_id;
+    const serverParam = (!server_id || server_id === 'null') ? null : server_id;
 
     try {
+        if (timeWindow === '30d') {
+            const end = new Date();
+            const start = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate() - 29));
+            const startYear = start.getUTCFullYear();
+            const endYear = end.getUTCFullYear();
+            const startYmd = startYear * 10000 + (start.getUTCMonth() + 1) * 100 + start.getUTCDate();
+            const endYmd = endYear * 10000 + (end.getUTCMonth() + 1) * 100 + end.getUTCDate();
+
+            const rollingQuery = `
+                SELECT 
+                    COALESCE(SUM(number_of_visits), 0) AS total_visits,
+                    COALESCE(SUM(pages), 0) AS total_pages,
+                    COALESCE(SUM(hits), 0) AS total_hits,
+                    COALESCE(SUM(bandwidth), 0) AS total_bandwidth
+                FROM summary
+                WHERE 
+                    day > 0 AND
+                    (? IS NULL OR website_id = ?) AND 
+                    (? IS NULL OR server_id = ?) AND 
+                    year BETWEEN ? AND ? AND
+                    (year * 10000 + month * 100 + day) BETWEEN ? AND ?;
+            `;
+
+            const [rollingResults] = await pool.query(rollingQuery, [
+                websiteParam, websiteParam,
+                serverParam, serverParam,
+                startYear, endYear,
+                startYmd, endYmd
+            ]);
+
+            return res.json(rollingResults[0] || {});
+        }
+
         const query = `
             SELECT 
                 SUM(CASE WHEN day = 0 THEN unique_visitors ELSE 0 END) AS unique_visitors,
@@ -609,10 +644,10 @@ app.get('/api/traffic-stats', async (req, res) => {
         `;
 
         const [results] = await pool.query(query, [
-            website_id === 'null' ? null : website_id, 
-            website_id === 'null' ? null : website_id,
-            server_id === 'null' ? null : server_id, 
-            server_id === 'null' ? null : server_id,
+            websiteParam, 
+            websiteParam,
+            serverParam, 
+            serverParam,
             year, month
         ]);
 

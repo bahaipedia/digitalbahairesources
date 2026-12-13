@@ -104,14 +104,32 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('DOMContentLoaded', () => {
     const monthSelect = document.getElementById('month-select');
     const yearSelect = document.getElementById('year-select');
+    const summarySection = document.getElementById('traffic-summary');
+    const summaryHeading = document.getElementById('traffic-summary-heading');
     const monthNames = [
         "January", "February", "March", "April", "May", "June",
         "July", "August", "September", "October", "November", "December"
     ];
 
+    const isCurrentMonthSelected = () => {
+        if (!summarySection) return false;
+        return (
+            String(yearSelect.value) === String(summarySection.dataset.currentYear) &&
+            String(monthSelect.value) === String(summarySection.dataset.currentMonth)
+        );
+    };
+
     const updateHeaders = () => {
         const selectedMonth = monthSelect.value;
         const selectedYear = yearSelect.value;
+
+        if (summaryHeading) {
+            if (isCurrentMonthSelected()) {
+                summaryHeading.textContent = 'Summary for the Last 30 Days';
+            } else {
+                summaryHeading.textContent = `Summary for ${monthNames[selectedMonth - 1]}, ${selectedYear}`;
+            }
+        }
 
         // Update all header-month elements
         document.querySelectorAll('.header-month').forEach(element => {
@@ -145,15 +163,53 @@ document.addEventListener('DOMContentLoaded', () => {
     const serverSelect = document.getElementById('server-select');
     const yearSelect = document.getElementById('year-select');
     const monthSelect = document.getElementById('month-select');
-    const tableBody = document.querySelector('table tbody');
+    const summarySection = document.getElementById('traffic-summary');
+    const theadRow = document.getElementById('traffic-summary-thead-row');
+    const tableBody = document.querySelector('#traffic-summary table tbody') || document.querySelector('table tbody');
+
+    const isCurrentMonthSelected = () => {
+        if (!summarySection) return false;
+        return (
+            String(yearSelect.value) === String(summarySection.dataset.currentYear) &&
+            String(monthSelect.value) === String(summarySection.dataset.currentMonth)
+        );
+    };
+
+    const syncSummaryColumns = (rolling30d) => {
+        if (!theadRow) return;
+        if (rolling30d) {
+            theadRow.innerHTML = `
+                <th class="header-number-visits">Number of Visits</th>
+                <th class="header-pages">Pages</th>
+                <th class="header-hits">Hits</th>
+                <th class="header-bandwidth">Bandwidth</th>
+            `;
+        } else {
+            theadRow.innerHTML = `
+                <th class="header-unique-visitors">Unique Visitors</th>
+                <th class="header-number-visits">Number of Visits</th>
+                <th class="header-pages">Pages</th>
+                <th class="header-hits">Hits</th>
+                <th class="header-bandwidth">Bandwidth</th>
+            `;
+        }
+    };
 
     const fetchData = async () => {
+        const rolling30d = isCurrentMonthSelected();
+        const colCount = rolling30d ? 4 : 5;
+        syncSummaryColumns(rolling30d);
+
         const params = new URLSearchParams({
             website_id: websiteSelect.value !== 'all' ? websiteSelect.value : null,
-            server_id: serverSelect.value !== 'all' ? serverSelect.value : null,
-            year: yearSelect.value,
-            month: monthSelect.value
+            server_id: serverSelect.value !== 'all' ? serverSelect.value : null
         });
+        if (rolling30d) {
+            params.set('window', '30d');
+        } else {
+            params.set('year', yearSelect.value);
+            params.set('month', monthSelect.value);
+        }
 
         try {
             const response = await fetch(`/api/traffic-stats?${params}`);
@@ -161,9 +217,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Check if data is valid
             if (data && Object.keys(data).length > 0) {
+                const uniqueCell = rolling30d
+                    ? ''
+                    : `<td>${Number(data.unique_visitors)?.toLocaleString() || 'N/A'}</td>`;
                 tableBody.innerHTML = `
                     <tr>
-                        <td>${Number(data.unique_visitors)?.toLocaleString() || 'N/A'}</td>
+                        ${uniqueCell}
                         <td>${Number(data.total_visits)?.toLocaleString() || 0}</td>
                         <td>${Number(data.total_pages)?.toLocaleString() || 0}</td>
                         <td>${Number(data.total_hits)?.toLocaleString() || 0}</td>
@@ -173,7 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 tableBody.innerHTML = `
                     <tr>
-                        <td colspan="5">No data available for the selected filters.</td>
+                        <td colspan="${colCount}">No data available for the selected filters.</td>
                     </tr>
                 `;
             }
@@ -181,7 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error('Error fetching data:', err);
             tableBody.innerHTML = `
                 <tr>
-                    <td colspan="5">Error loading data. Please try again later.</td>
+                    <td colspan="${colCount}">Error loading data. Please try again later.</td>
                 </tr>
             `;
         }

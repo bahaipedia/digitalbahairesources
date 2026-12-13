@@ -1,9 +1,8 @@
-<section id="traffic-summary">
-    <h2>Summary for <span class="header-month" data-section="summary"></span>, <span class="header-year" data-section="summary"></span></h2>
+<section id="traffic-summary" data-current-year="<%= selectedYear %>" data-current-month="<%= selectedMonth %>">
+    <h2 id="traffic-summary-heading">Summary for the Last 30 Days</h2>
     <table class="traffic-summary-table">
         <thead>
-            <tr class="traffic-summary-header">
-                <th class="header-unique-visitors">Unique Visitors</th>
+            <tr class="traffic-summary-header" id="traffic-summary-thead-row">
                 <th class="header-number-visits">Number of Visits</th>
                 <th class="header-pages">Pages</th>
                 <th class="header-hits">Hits</th>
@@ -12,7 +11,7 @@
         </thead>
         <tbody>
             <tr class="traffic-summary-loading">
-                <td colspan="5">Loading...</td>
+                <td colspan="4">Loading...</td>
             </tr>
         </tbody>
     </table>
