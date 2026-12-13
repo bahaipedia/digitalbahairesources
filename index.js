@@ -285,6 +285,15 @@ app.get('/privacy-policy', (req, res) => res.render('privacy-policy'));
 app.get('/search', (req, res) => { res.render('search');});
 app.get('/technology', (req, res) => res.render('technology'));
 
+// Self-contained homepage design previews (noindex, uncached, zero impact on live routes)
+const sendDesignPreview = (viewName) => (req, res) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    res.setHeader('Cache-Control', 'no-store');
+    res.render(viewName);
+};
+app.get('/test-a', sendDesignPreview('test-a'));
+app.get('/test-b', sendDesignPreview('test-b'));
+
 // Webhook Route
 app.post('/webhook', express.json(), (req, res) => {
     const signature = `sha256=${crypto
