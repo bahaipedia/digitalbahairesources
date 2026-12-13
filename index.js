@@ -267,9 +267,103 @@ function getMediaWikiS3Url(filename) {
     return `https://file.bahai.media/${p1}/${p2}/${encodeURIComponent(safeName)}`;
 }
 
-// Expose current request path to EJS partials for active navigation highlighting
+// --- Cached Ecosystem Statistics (6-hour SWR via MediaWiki API + mediaPool) ---
+const ECOSYSTEM_STATS_TTL_MS = 6 * 60 * 60 * 1000;
+const floorToStep = (val, step) => Math.max(step, Math.floor(Number(val) / step) * step);
+
+let ecosystemStatsCache = {
+    expiresAt: 0,
+    data: {
+        bahaimediaFiles: '38,000',
+        bahaimediaEdits: '185,000',
+        bahaimediaStorageGb: '120',
+        bahaiworksWordsMillions: '90',
+        bahaiworksArticles: '18,000',
+        bahaiworksPages: '32,000',
+        bahaiworksEdits: '265,000',
+        bahaipediaArticles: '5,000',
+        bahaipediaPages: '19,000',
+        bahaipediaEdits: '165,000'
+    }
+};
+let ecosystemStatsInFlight = null;
+
+async function fetchMediaWikiStatistics(host) {
+    const resp = await axios.get(`https://${host}/api.php`, {
+        params: { action: 'query', meta: 'siteinfo', siprop: 'statistics', format: 'json' },
+        timeout: 6000,
+        headers: { 'User-Agent': 'DigitalBahaiResources/1.0 (+https://digitalbahairesources.org)' }
+    });
+    return resp.data?.query?.statistics || null;
+}
+
+function refreshEcosystemStats() {
+    if (ecosystemStatsInFlight) return ecosystemStatsInFlight;
+    ecosystemStatsInFlight = (async () => {
+        const next = { ...ecosystemStatsCache.data };
+        const [bmRes, bwRes, bpRes, storageRes] = await Promise.allSettled([
+            fetchMediaWikiStatistics('bahai.media'),
+            fetchMediaWikiStatistics('bahai.works'),
+            fetchMediaWikiStatistics('bahaipedia.org'),
+            mediaPool.query('SELECT COALESCE(SUM(img_size), 0) AS total_bytes FROM image')
+        ]);
+
+        if (bmRes.status === 'fulfilled' && bmRes.value) {
+            const s = bmRes.value;
+            if (Number(s.images) > 0) next.bahaimediaFiles = floorToStep(s.images, 1000).toLocaleString('en-US');
+            if (Number(s.edits) > 0) next.bahaimediaEdits = floorToStep(s.edits, 5000).toLocaleString('en-US');
+        }
+        if (bwRes.status === 'fulfilled' && bwRes.value) {
+            const s = bwRes.value;
+            const words = Number(s['cirrussearch-article-words']);
+            if (words > 0) next.bahaiworksWordsMillions = Math.max(80, Math.floor(words / 1000000)).toLocaleString('en-US');
+            if (Number(s.articles) > 0) next.bahaiworksArticles = floorToStep(s.articles, 1000).toLocaleString('en-US');
+            if (Number(s.pages) > 0) next.bahaiworksPages = floorToStep(s.pages, 1000).toLocaleString('en-US');
+            if (Number(s.edits) > 0) next.bahaiworksEdits = floorToStep(s.edits, 5000).toLocaleString('en-US');
+        }
+        if (bpRes.status === 'fulfilled' && bpRes.value) {
+            const s = bpRes.value;
+            if (Number(s.articles) > 0) next.bahaipediaArticles = floorToStep(s.articles, 500).toLocaleString('en-US');
+            if (Number(s.pages) > 0) next.bahaipediaPages = floorToStep(s.pages, 1000).toLocaleString('en-US');
+            if (Number(s.edits) > 0) next.bahaipediaEdits = floorToStep(s.edits, 5000).toLocaleString('en-US');
+        }
+        if (storageRes.status === 'fulfilled' && storageRes.value?.[0]?.[0]) {
+            const totalBytes = Number(storageRes.value[0][0].total_bytes);
+            if (totalBytes > 0) {
+                const gib = totalBytes / (1024 ** 3);
+                next.bahaimediaStorageGb = floorToStep(gib, 5).toLocaleString('en-US');
+            }
+        }
+
+        ecosystemStatsCache = {
+            expiresAt: Date.now() + ECOSYSTEM_STATS_TTL_MS,
+            data: next
+        };
+    })()
+        .catch((err) => {
+            logger.warn('Failed to refresh ecosystem statistics:', err.message);
+            ecosystemStatsCache.expiresAt = Date.now() + 10 * 60 * 1000;
+        })
+        .finally(() => {
+            ecosystemStatsInFlight = null;
+        });
+    return ecosystemStatsInFlight;
+}
+
+function getEcosystemStats() {
+    if (Date.now() > ecosystemStatsCache.expiresAt) {
+        refreshEcosystemStats();
+    }
+    return ecosystemStatsCache.data;
+}
+
+// Pre-warm live stats asynchronously on startup
+setTimeout(() => { refreshEcosystemStats(); }, 250);
+
+// Expose current request path and live ecosystem stats to EJS templates
 app.use((req, res, next) => {
     res.locals.currentPath = req.path || '/';
+    res.locals.siteStats = getEcosystemStats();
     next();
 });
 

@@ -26,11 +26,11 @@
 
             <div class="metrics-strip" aria-label="Ecosystem statistics">
                 <div class="metric-item">
-                    <div class="metric-val">80M+</div>
+                    <div class="metric-val"><%= siteStats.bahaiworksWordsMillions %>M+</div>
                     <div class="metric-label">Proofread &amp; searchable words</div>
                 </div>
                 <div class="metric-item">
-                    <div class="metric-val">28,000+</div>
+                    <div class="metric-val"><%= siteStats.bahaimediaFiles %>+</div>
                     <div class="metric-label">Public media files &amp; scans</div>
                 </div>
                 <div class="metric-item">
@@ -78,7 +78,7 @@
                         </div>
                         <h3>Bahai.works <span class="ext-arrow">↗</span></h3>
                         <div class="domain-mono">bahai.works</div>
-                        <p>Digitization project hosting proofread books, historical periodicals, and transcripts totaling 80M+ words.</p>
+                        <p>Digitization project hosting proofread books, historical periodicals, and transcripts totaling <%= siteStats.bahaiworksWordsMillions %>M+ words.</p>
                     </a>
 
                     <a href="https://bahai.media" target="_blank" rel="noopener" class="project-card">
@@ -88,7 +88,7 @@
                         </div>
                         <h3>Bahai.media <span class="ext-arrow">↗</span></h3>
                         <div class="domain-mono">bahai.media</div>
-                        <p>Shared repository of 28,000+ historical photographs, scans, audio talks, and videos integrated across our wikis.</p>
+                        <p>Shared repository of <%= siteStats.bahaimediaFiles %>+ historical photographs, scans, audio talks, and videos integrated across our wikis.</p>
                     </a>
 
                     <a href="https://bahaidata.org" target="_blank" rel="noopener" class="project-card">
