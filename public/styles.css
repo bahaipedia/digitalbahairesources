@@ -652,6 +652,15 @@ header {
     max-width: 1120px;
 }
 
+.content-area > .eyebrow {
+    float: right;
+    margin: 0.35rem 0 0.75rem 1rem;
+}
+
+.content-area > h1 + * {
+    clear: both;
+}
+
 .content-area h1 {
     font-family: var(--font-display);
     font-size: clamp(1.85rem, 3vw, 2.35rem);
@@ -939,5 +948,11 @@ footer {
         width: calc(100% - 1.25rem);
         margin: 1.25rem auto 2.5rem;
         padding: 1.4rem 1.25rem;
+    }
+    .content-area > .eyebrow {
+        float: none;
+        display: flex;
+        width: fit-content;
+        margin: 0 0 0.65rem auto;
     }
 }
