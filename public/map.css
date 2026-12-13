@@ -25,6 +25,30 @@
     max-height: calc(100vh - 110px);
     overflow-y: auto;
 }
+.map-status {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--accent-text);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    padding: 0.3rem 0.6rem;
+    border-radius: 7px;
+    margin-bottom: 0.65rem;
+}
+.filter-unlinked-toggle {
+    padding-bottom: 0.45rem;
+    margin-bottom: 0.45rem !important;
+    border-bottom: 1px dashed var(--border);
+    font-weight: 500;
+    color: var(--text) !important;
+}
+.filter-subheading {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-faint);
+    margin: 0.25rem 0 0.3rem;
+}
 .map-controls h3 {
     margin-top: 0;
     margin-bottom: 5px;
