@@ -3,54 +3,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>URLs Stats</title>
-    <meta name="color-scheme" content="light dark">
-    <link rel="stylesheet" href="/traffic-stats-urls.css">
+    <title>Top Pages — Digital Bahá’í Resources</title>
+    <%- include('partials/head-meta') %>
     <link rel="stylesheet" href="/styles.css">
-    <link rel="icon" href="../images/dbs-favicon.png" type="image/png">
+    <link rel="stylesheet" href="/traffic-stats.css">
+    <link rel="stylesheet" href="/traffic-stats-urls.css">
 </head>
 <body>
     <%- include('partials/header', { mini: true }) %>
-    <div class="container">
-        <%- include('partials/traffic-sidebar') %>
+    <main>
+        <div class="container">
+            <%- include('partials/traffic-sidebar') %>
 
-        <div class="main-content">
-            <nav class="traffic-nav">
-                <label for="website-select">Website:</label>
-                <select id="website-select" name="website">
-                    <option value="all">All</option>
-                    <% websites.forEach(function(website) { %>
-                        <option value="<%= website.id %>"><%= website.name %></option>
-                    <% }) %>
-                </select>
+            <div class="main-content">
+                <div class="dashboard-page-head">
+                    <h1>Top Visited Pages</h1>
+                    <p>Most requested articles, documents, and threads ranked by monthly hits.</p>
+                </div>
 
-                <label for="server-select">Server:</label>
-                <select id="server-select" name="server">
-                    <option value="all">All</option>
-                    <% servers.forEach(function(server) { %>
-                        <option value="<%= server.id %>"><%= server.location %></option>
-                    <% }) %>
-                </select>
+                <nav class="traffic-nav" aria-label="Top pages filters">
+                    <div class="filter-field">
+                        <label for="website-select">Website</label>
+                        <select id="website-select" name="website">
+                            <option value="all">All Websites</option>
+                            <% websites.forEach(function(website) { %>
+                                <option value="<%= website.id %>"><%= website.name %></option>
+                            <% }) %>
+                        </select>
+                    </div>
 
-                <label for="year-select">Year:</label>
-                <select id="year-select" name="year">
-                    <% years.forEach(function(y) { %>
-                        <option value="<%= y %>" <%= y === selectedYear ? 'selected' : '' %>><%= y %></option>
-                    <% }) %>
-                </select>
+                    <div class="filter-field">
+                        <label for="server-select">Server Region</label>
+                        <select id="server-select" name="server">
+                            <option value="all">All Regions</option>
+                            <% servers.forEach(function(server) { %>
+                                <option value="<%= server.id %>"><%= server.location %></option>
+                            <% }) %>
+                        </select>
+                    </div>
 
-                <label for="month-select">Month:</label>
-                <select id="month-select" name="month">
-                    <% months.forEach(function(m) { %>
-                        <option value="<%= m %>" <%= m === selectedMonth ? 'selected' : '' %>><%= m %></option>
-                    <% }) %>
-                </select>
-            </nav>
+                    <div class="filter-field">
+                        <label for="year-select">Year</label>
+                        <select id="year-select" name="year">
+                            <% years.forEach(function(y) { %>
+                                <option value="<%= y %>" <%= y === selectedYear ? 'selected' : '' %>><%= y %></option>
+                            <% }) %>
+                        </select>
+                    </div>
 
-            <!-- Content sections -->
-            <%- include('partials/urls-highlight') %>
+                    <div class="filter-field">
+                        <label for="month-select">Month</label>
+                        <select id="month-select" name="month">
+                            <% months.forEach(function(m) { %>
+                                <option value="<%= m %>" <%= m === selectedMonth ? 'selected' : '' %>><%= m %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                </nav>
+
+                <!-- Content sections -->
+                <%- include('partials/urls-highlight') %>
+            </div>
         </div>
-    </div>
+    </main>
     <script src="/traffic-stats-urls.js"></script>
     <script src="/js/chart.umd.js"></script>
     <%- include('partials/footer') %>

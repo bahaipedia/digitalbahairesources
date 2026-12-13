@@ -267,6 +267,12 @@ function getMediaWikiS3Url(filename) {
     return `https://file.bahai.media/${p1}/${p2}/${encodeURIComponent(safeName)}`;
 }
 
+// Expose current request path to EJS partials for active navigation highlighting
+app.use((req, res, next) => {
+    res.locals.currentPath = req.path || '/';
+    next();
+});
+
 // Routes
 app.get('/', (req, res) => res.render('index'));
 app.get('/about', (req, res) => res.render('about'));
@@ -284,15 +290,6 @@ app.get('/rbahai', (req, res) => res.render('r-bahai'));
 app.get('/privacy-policy', (req, res) => res.render('privacy-policy'));
 app.get('/search', (req, res) => { res.render('search');});
 app.get('/technology', (req, res) => res.render('technology'));
-
-// Self-contained homepage design previews (noindex, uncached, zero impact on live routes)
-const sendDesignPreview = (viewName) => (req, res) => {
-    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
-    res.setHeader('Cache-Control', 'no-store');
-    res.render(viewName);
-};
-app.get('/test-a', sendDesignPreview('test-a'));
-app.get('/test-b', sendDesignPreview('test-b'));
 
 // Webhook Route
 app.post('/webhook', express.json(), (req, res) => {

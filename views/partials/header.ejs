@@ -1,48 +1,77 @@
-<header class="<%= mini ? 'mini-header' : '' %>">
+<%
+    const p = typeof currentPath === 'string' ? currentPath : '';
+    const isAbout = p === '/about' || p === '/technology' || p === '/bahaipedia' || p === '/bahaiworks' || p === '/bahaimedia';
+    const isMap = p === '/map';
+    const isStats = p.startsWith('/traffic-stats') || p.startsWith('/pageview-analysis');
+    const isDumps = p.startsWith('/database-dumps');
+    const isActivity = p === '/current-activity';
+    const isContact = p === '/contact';
+%>
+<header class="site-header <%= mini ? 'mini-header' : '' %>">
     <div class="header-container">
-        <div class="logo-text">
-            <a href="/">Digital <span>Bahá’í Resources</span></a>
-        </div>
-        <nav class="header-nav-bar">
-            <ul>
-                <li><a href="/about">About</a></li>
-                <li><a href="/map">Map</a></li>
-                <li><a href="/traffic-stats">Traffic Statistics</a></li>
-                <li><a href="/database-dumps">Database dumps</a></li>
+        <a href="/" class="brand">
+            <span class="brand-mark">DB</span>
+            <span class="brand-text">Digital <span>Bahá’í Resources</span></span>
+        </a>
+
+        <nav class="header-nav-bar" aria-label="Primary">
+            <ul id="primaryNavList">
+                <li><a href="/about" class="<%= isAbout ? 'active' : '' %>">About</a></li>
+                <li><a href="/map" class="<%= isMap ? 'active' : '' %>">Map</a></li>
+                <li><a href="/traffic-stats" class="<%= isStats ? 'active' : '' %>">Traffic Statistics</a></li>
+                <li><a href="/database-dumps" class="<%= isDumps ? 'active' : '' %>">Database Dumps</a></li>
                 <li><a href="https://docs.digitalbahairesources.org/">Docs</a></li>
-                <li><a href="/current-activity">Current Activity</a></li>
-                <li><a href="/contact">Contact</a></li>
-                <li><a href="#" id="theme-icon" onclick="toggleTheme(event)" title="Toggle Theme" style="font-size: 1.2rem; text-decoration: none;">🌙</a></li>
+                <li><a href="/current-activity" class="<%= isActivity ? 'active' : '' %>">Current Activity</a></li>
+                <li><a href="/contact" class="<%= isContact ? 'active' : '' %>">Contact</a></li>
             </ul>
         </nav>
+
+        <div class="header-actions">
+            <button type="button" id="theme-icon" class="icon-btn" onclick="toggleTheme(event)" title="Toggle light/dark theme" aria-label="Toggle theme"></button>
+            <button type="button" id="mobile-menu-btn" class="icon-btn mobile-toggle" onclick="toggleMobileNav()" title="Toggle navigation" aria-label="Toggle navigation" aria-expanded="false">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+        </div>
     </div>
 </header>
 <script>
-    const savedTheme = localStorage.getItem('theme');
-    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const themeIcon = document.getElementById('theme-icon');
-    
-    // Set initial theme and icon on load
-    if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        if (themeIcon) themeIcon.textContent = '☀️';
-    } else {
-        if (themeIcon) themeIcon.textContent = '🌙';
-    }
+    (function () {
+        var sunSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+        var moonSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+        var savedTheme = localStorage.getItem('theme');
+        var systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var themeIcon = document.getElementById('theme-icon');
 
-    // Toggle function
-    function toggleTheme(e) {
-        e.preventDefault(); 
-        const html = document.documentElement;
-        
-        if (html.getAttribute('data-theme') === 'dark') {
-            html.removeAttribute('data-theme');
-            localStorage.setItem('theme', 'light');
-            themeIcon.textContent = '🌙';
+        if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            if (themeIcon) themeIcon.innerHTML = sunSvg;
         } else {
-            html.setAttribute('data-theme', 'dark');
-            localStorage.setItem('theme', 'dark');
-            themeIcon.textContent = '☀️';
+            if (themeIcon) themeIcon.innerHTML = moonSvg;
         }
-    }
+
+        window.toggleTheme = function (e) {
+            if (e) e.preventDefault();
+            var html = document.documentElement;
+            var isNowDark;
+            if (html.getAttribute('data-theme') === 'dark') {
+                html.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+                isNowDark = false;
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                isNowDark = true;
+            }
+            if (themeIcon) themeIcon.innerHTML = isNowDark ? sunSvg : moonSvg;
+            window.dispatchEvent(new CustomEvent('dbr:themechange', { detail: { dark: isNowDark } }));
+        };
+
+        window.toggleMobileNav = function () {
+            var navList = document.getElementById('primaryNavList');
+            var btn = document.getElementById('mobile-menu-btn');
+            if (!navList) return;
+            var open = navList.classList.toggle('open');
+            if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+    })();
 </script>

@@ -1,49 +1,73 @@
 .dump-table {
     width: 100%;
-    border-collapse: collapse;
-    margin: 2rem 0;
-    font-size: 1rem; /* Matches .header-nav-bar font-size */
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 1rem 0 2.25rem;
+    font-size: 0.93rem; /* Matches .header-nav-bar font-size */
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--surface);
 }
 .dump-table th, .dump-table td {
-    border: 1px solid #ddd;
-    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    padding: 0.85rem 1.1rem;
     text-align: left;
 }
-.dump-table th {
-    background-color: #f4f4f4; /* A light grey */
-    font-weight: 600;
+.dump-table tbody tr:last-child td {
+    border-bottom: none;
 }
-.dump-table tr:nth-child(even) {
-    background-color: #f9f9f9; /* Matches your body bg */
+.dump-table th {
+    background-color: var(--bg-subtle); /* A light grey */
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+}
+.dump-table tbody tr:hover {
+    background-color: var(--bg-subtle); /* Matches your body bg */
+}
+.dump-table td:nth-child(3) {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    white-space: nowrap;
 }
 .dump-table td:last-child {
-    width: 120px;
-    text-align: center;
+    width: 140px;
+    text-align: right;
 }
 .btn-download {
-    display: inline-block;
-    padding: 8px 16px;
-    background-color: #005bb5; /* Matches your header hover */
-    color: white;
-    text-decoration: none;
-    border-radius: 5px;
-    font-weight: 500;
-    font-size: 0.9rem;
-    transition: background-color 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.42rem 0.95rem;
+    background-color: #1d4ed8; /* Matches your header hover */
+    color: #ffffff !important;
+    text-decoration: none !important;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.82rem;
+    transition: background-color 0.16s ease, transform 0.15s ease;
 }
 .btn-download:hover {
-    background-color: #003f8c; /* Darker blue from logo hover */
-    color: white;
+    background-color: #1e40af; /* Darker blue from logo hover */
+    color: #ffffff !important;
+    transform: translateY(-1px);
 }
 .media-notice {
-    background-color: #f0f7ff; /* Light blue background */
-    border-left: 5px solid #007bff; /* Accent border */
-    padding: 15px;
-    margin: 20px 0;
-    border-radius: 4px;
+    background-color: var(--accent-soft); /* Light blue background */
+    border: 1px solid var(--accent-border);
+    border-left: 4px solid var(--accent); /* Accent border */
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0 2rem;
+    border-radius: var(--radius-md);
+    color: var(--text);
+    font-size: 0.94rem;
 }
 
 .media-notice a {
-    font-weight: bold;
+    font-weight: 600;
     text-decoration: underline;
 }

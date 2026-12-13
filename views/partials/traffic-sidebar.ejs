@@ -1,7 +1,26 @@
-<div class="stats-sidebar">
+<%
+    const sp = typeof currentPath === 'string' ? currentPath : '';
+%>
+<aside class="stats-sidebar" aria-label="Analytics navigation">
+    <div class="stats-sidebar-title">Analytics</div>
     <ul class="stats-sidebar-menu">
-        <li><a href="/traffic-stats">Overview</a></li>
-        <li><a href="/traffic-stats/urls">Top pages</a></li>
-        <li><a href="/pageview-analysis">Pageview Analysis</a></li>
+        <li>
+            <a href="/traffic-stats" class="<%= sp === '/traffic-stats' ? 'active' : '' %>">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <span>Overview</span>
+            </a>
+        </li>
+        <li>
+            <a href="/traffic-stats/urls" class="<%= sp === '/traffic-stats/urls' ? 'active' : '' %>">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <span>Top Pages</span>
+            </a>
+        </li>
+        <li>
+            <a href="/pageview-analysis" class="<%= sp === '/pageview-analysis' ? 'active' : '' %>">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                <span>Pageview Analysis</span>
+            </a>
+        </li>
     </ul>
-</div>
+</aside>

@@ -1,18 +1,28 @@
-<div class="chart-header">
-    <h1>
-        Breakdown of 
-        <select id="metric-select" name="metric" class="styled-select">
-            <option value="unique_visitors">Unique Visitors</option>
-            <option value="number_of_visits">Number of Visits</option>
-            <option value="pages">Pages</option>
-            <option value="hits">Hits</option>
-            <option value="bandwidth">Bandwidth</option>
-        </select>
-        per website and per server (all time)
-    </h1>
-</div>
+<section class="charts-section">
+    <div class="chart-header">
+        <h2>
+            All-Time Breakdown of
+            <select id="metric-select" name="metric" class="styled-select">
+                <option value="unique_visitors">Unique Visitors</option>
+                <option value="number_of_visits">Number of Visits</option>
+                <option value="pages">Pages</option>
+                <option value="hits">Hits</option>
+                <option value="bandwidth">Bandwidth</option>
+            </select>
+            by Website &amp; Server Region
+        </h2>
+    </div>
 
-<div class="charts-container">
-    <canvas id="website-chart" width="400" height="400"></canvas>
-    <canvas id="server-chart" width="400" height="400"></canvas>
-</div>
+    <div class="charts-container">
+        <div class="chart-card">
+            <div class="chart-canvas-wrap">
+                <canvas id="website-chart"></canvas>
+            </div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-canvas-wrap">
+                <canvas id="server-chart"></canvas>
+            </div>
+        </div>
+    </div>
+</section>

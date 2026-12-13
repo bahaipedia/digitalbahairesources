@@ -1,97 +1,83 @@
 /* Hero Section */
 .extension-hero {
     text-align: center;
-    padding: 20px 0 40px 0;
+    padding: 1rem 0 2.25rem;
 }
 
 .hero-text {
-    font-size: 1.2rem;
-    color: #555;
-    max-width: 800px;
-    margin: 0 auto 30px auto;
+    font-size: 1.08rem !important;
+    color: var(--text-muted) !important;
+    max-width: 660px;
+    margin: 0 auto 1.6rem;
 }
 
 /* Call to Action Button */
 .cta-button {
-    display: inline-block;
-    background-color: #005bb5;
-    color: white;
-    padding: 12px 30px;
-    font-size: 1.1rem;
-    font-weight: bold;
-    border-radius: 5px;
-    text-decoration: none;
-    transition: background-color 0.3s ease, transform 0.2s ease;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-}
-
-.cta-button:hover {
-    background-color: #003f8c;
-    transform: translateY(-2px);
-    text-decoration: none;
-    color: white;
+    padding: 0.78rem 1.7rem;
+    font-size: 0.98rem;
 }
 
 /* Divider */
 .divider {
     border: 0;
     height: 1px;
-    background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0));
-    margin: 20px 0 40px 0;
+    background: var(--border);
+    margin: 1.5rem 0 2.5rem;
 }
 
 /* Feature Grid Layout */
 .feature-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 30px;
-    margin-bottom: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1rem;
 }
 
 .feature-card {
-    background-color: #fcfcfc;
-    border: 1px solid #eee;
-    border-radius: 8px;
-    padding: 25px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-    transition: box-shadow 0.3s ease;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 
 .feature-card:hover {
-    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card);
+    border-color: var(--accent-border);
 }
 
 .feature-card h2 {
-    color: #005bb5;
-    font-size: 1.4rem;
-    margin-top: 0;
-    margin-bottom: 15px;
-    border-bottom: 2px solid #f0f0f0;
-    padding-bottom: 10px;
+    color: var(--text);
+    font-size: 1.15rem;
+    margin: 0 0 0.7rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.65rem;
 }
 
 .feature-card p {
-    font-size: 1rem;
-    color: #4a4a4a;
-    line-height: 1.6;
+    font-size: 0.93rem !important;
+    color: var(--text-muted);
+    line-height: 1.62;
     margin: 0;
 }
 
 /* Slideshow container */
 .carousel-heading {
     text-align: center;
-    color: #005bb5;
+    color: var(--text);
+    margin-bottom: 0.5rem;
 }
 
 .carousel-container {
-    max-width: 850px;
+    max-width: 860px;
     position: relative;
-    margin: 40px auto;
-    border: 1px solid #ddd;
-    background: #fff;
-    border-radius: 8px;
+    margin: 1.75rem auto 0.5rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: var(--radius-lg);
     overflow: hidden; /* Ensures images stay within rounded corners */
-    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    box-shadow: var(--shadow-card);
 }
 
 /* Hide the slides by default */
@@ -104,27 +90,28 @@
     width: 100%;
     height: auto;
     display: block;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--border);
 }
 
 /* Caption text block below the image */
 .slide-caption {
-    padding: 25px;
+    padding: 1.4rem 1.65rem;
     text-align: left;
-    background-color: #fbfbfb;
+    background-color: var(--bg-subtle);
 }
 
 .slide-caption h3 {
-    color: #005bb5;
+    color: var(--accent-text);
     margin-top: 0;
-    margin-bottom: 10px;
+    margin-bottom: 0.45rem;
+    font-size: 1.05rem;
 }
 
 .slide-caption p {
-    font-size: 1rem !important; /* Override base font size */
-    color: #555;
+    font-size: 0.93rem !important; /* Override base font size */
+    color: var(--text-muted);
     margin: 0;
-    line-height: 1.5;
+    line-height: 1.6;
 }
 
 /* Next & previous buttons */
@@ -132,39 +119,48 @@
     cursor: pointer;
     position: absolute;
     /* Position them centered relative to the IMAGE part, roughly */
-    top: 40%; 
-    width: auto;
-    padding: 16px;
-    margin-top: -22px;
-    color: white;
+    top: 40%;
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: -21px;
+    color: #ffffff !important;
+    text-decoration: none !important;
     font-weight: bold;
-    font-size: 24px;
-    transition: 0.3s ease;
-    border-radius: 0 3px 3px 0;
+    font-size: 18px;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+    border-radius: 999px;
     user-select: none;
-    background-color: rgba(0, 0, 0, 0.3); /* Semi-transparent black */
+    background-color: rgba(15, 23, 42, 0.58); /* Semi-transparent black */
+    backdrop-filter: blur(6px);
+}
+
+.prev {
+    left: 14px;
 }
 
 /* Position the "next button" to the right */
 .next {
-    right: 0;
-    border-radius: 3px 0 0 3px;
+    right: 14px;
 }
 
 /* On hover, add a darker black background color */
 .prev:hover, .next:hover {
-    background-color: rgba(0, 0, 0, 0.7);
+    background-color: rgba(29, 78, 216, 0.9);
+    transform: scale(1.04);
 }
 
 /* Fading animation effect for slides */
 .fade {
     animation-name: fade;
-    animation-duration: 0.8s;
+    animation-duration: 0.45s;
 }
 
 @keyframes fade {
-    from {opacity: .7}
-    to {opacity: 1}
+    from { opacity: 0.72; }
+    to { opacity: 1; }
 }
 
 /* Responsive adjustments */
@@ -172,8 +168,8 @@
     .feature-grid {
         grid-template-columns: 1fr;
     }
-    
+
     .hero-text {
-        font-size: 1.1rem;
+        font-size: 1rem !important;
     }
 }

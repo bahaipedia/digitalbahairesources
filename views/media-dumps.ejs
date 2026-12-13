@@ -3,23 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Media Archive Downloader</title>
-    <meta name="color-scheme" content="light dark">
-    <link rel="stylesheet" href="/media-dumps.css">
+    <title>Media Archive Downloader — Digital Bahá’í Resources</title>
+    <%- include('partials/head-meta') %>
     <link rel="stylesheet" href="/styles.css">
-    <link rel="icon" href="/images/dbs-favicon.png" type="image/png">
+    <link rel="stylesheet" href="/media-dumps.css">
 </head>
 <body>
     <%- include('partials/header', { mini: false }) %>
     <main>
-        <section class="content-area">
-            <h1 class="centered">Bahai.media File Downloader</h1>
+        <section class="content-area content-area--wide">
+            <div class="eyebrow">Bulk Media Utility</div>
+            <h1>Bahai.media File Downloader</h1>
             
             <p>Use this tool to generate a download manifest for specific image categories. This allows you to download full-resolution images while preserving the category structure (bahai.media categories become folders and sub-folders on your computer).</p>
 
             <div class="step-box">
                 <h2>Step 1: Select Categories</h2>
-                <p>Search for categories and check the boxes for the ones you want. (<small style="color: #666;">Press the <strong>▶</strong> icon to show sub-categories</small>)</p>
+                <p>Search for categories and check the boxes for the ones you want. (<small style="color: var(--text-faint);">Press the <strong>▶</strong> icon to show sub-categories</small>)</p>
                 
                 <div class="explorer-container">
                     <div class="explorer-search">

@@ -3,19 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About Us</title>
-    <meta name="color-scheme" content="light dark">
+    <title>About Us — Digital Bahá’í Resources</title>
+    <%- include('partials/head-meta') %>
     <link rel="stylesheet" href="/styles.css">
-    <link rel="icon" href="images/dbs-favicon.png" type="image/png">
 </head>
 <body>
     <%- include('partials/header', { mini: false }) %>
     <main>
         <section class="content-area">
+            <div class="eyebrow">Mission &amp; Projects</div>
             <h1>About Us</h1>
-            <p>Digital Bahai Resources is a platform for independent websites dedicated to making information about the <a href="https://www.bahai.org/">Bahá’í Faith</a> more accessible. Our projects are intended to create new ways for people to engage with Bahá’í teachings and history. They include:</p> 
+            <p>Digital Bahá’í Resources is a platform for independent websites dedicated to making information about the <a href="https://www.bahai.org/">Bahá’í Faith</a> more accessible. Our projects are intended to create new ways for people to engage with Bahá’í teachings and history. They include:</p> 
 
             <ul>
+                <li><strong><a href="https://bahai.chat/">Bahai.chat</a>:</strong> An AI-assisted research interface, structured knowledge graph, and annotation explorer.</li>
                 <li><strong><a href="https://bahaipedia.org/">Bahaipedia</a>:</strong> A collaborative encyclopedia.</li>
                 <li><strong><a href="https://bahai.media/">Bahai.media</a>:</strong> A resource for Bahá’í-related media.</li>
                 <li><strong><a href="https://bahai.works/">Bahai.works</a>:</strong> A digitization project for Bahá’í documents.</li>
@@ -28,9 +29,15 @@
 
             <p>We invite researchers, new learners, and anyone interested in contributing to explore our projects and join us in this work.</p>
 
-            <p>For more information, you can view our <a href="/current-activity">current activity</a> and <a href="/traffic-stats">statistics</a> pages. Please <a href="/contact">contact us</a> with any questions or feedback.
+            <p>For more information, you can view our <a href="/current-activity">current activity</a> and <a href="/traffic-stats">statistics</a> pages. Please <a href="/contact">contact us</a> with any questions or feedback.</p>
 
-            <p class="centered"><strong>Learn more about:</strong> <a href="/technology">Our technology</a>, <a href="/bahaipedia">Bahaipedia</a>, <a href="/bahaiworks">Bahai.works</a>, <a href="/bahaimedia">Bahai.media</a></p>
+            <div style="margin-top: 2rem; padding-top: 1.35rem; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem;">
+                <strong style="font-size: 0.88rem; margin-right: 0.35rem;">Learn more about:</strong>
+                <a href="/technology" class="btn-secondary" style="padding: 0.38rem 0.85rem; font-size: 0.84rem;">Our Technology</a>
+                <a href="/bahaipedia" class="btn-secondary" style="padding: 0.38rem 0.85rem; font-size: 0.84rem;">Bahaipedia</a>
+                <a href="/bahaiworks" class="btn-secondary" style="padding: 0.38rem 0.85rem; font-size: 0.84rem;">Bahai.works</a>
+                <a href="/bahaimedia" class="btn-secondary" style="padding: 0.38rem 0.85rem; font-size: 0.84rem;">Bahai.media</a>
+            </div>
         </section>
     </main>
     <%- include('partials/footer') %>

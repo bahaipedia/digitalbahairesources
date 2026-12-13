@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pageview Analysis</title>
-    <meta name="color-scheme" content="light dark">
-    <link rel="stylesheet" href="/pageview-analysis.css">
+    <title>Pageview Analysis — Digital Bahá’í Resources</title>
+    <%- include('partials/head-meta') %>
     <link rel="stylesheet" href="/styles.css">
-    <link rel="icon" href="images/dbs-favicon.png" type="image/png">
+    <link rel="stylesheet" href="/traffic-stats.css">
+    <link rel="stylesheet" href="/pageview-analysis.css">
 </head>
 <body>
     <%- include('partials/header', { mini: true }) %>
@@ -15,19 +15,28 @@
         <div class="container">
             <%- include('partials/traffic-sidebar') %>
             <div class="main-content">
+                <div class="dashboard-page-head">
+                    <h1>Pageview Analysis</h1>
+                    <p>Compare monthly hit trends, edit counts, and contributor activity across individual pages.</p>
+                </div>
+
                 <!-- Controls section -->
                 <div class="controls">
-                    <label for="website-select">Website:</label>
-                    <select id="website-select">
-                        <% websites.forEach(function(website) { %>
-                            <option value="<%= website.id %>" <%= website.id === defaultWebsiteId ? 'selected' : '' %>><%= website.name %></option>
-                        <% }) %>
-                    </select>
+                    <div class="filter-field" style="flex: 0 0 230px;">
+                        <label for="website-select">Website</label>
+                        <select id="website-select">
+                            <% websites.forEach(function(website) { %>
+                                <option value="<%= website.id %>" <%= website.id === defaultWebsiteId ? 'selected' : '' %>><%= website.name %></option>
+                            <% }) %>
+                        </select>
+                    </div>
 
-                    <label for="title-input">Add Title:</label>
-                    <div class="autocomplete">
-                        <input type="text" id="title-input" placeholder="Type to search...">
-                        <ul id="autocomplete-list" class="autocomplete-items"></ul>
+                    <div class="filter-field autocomplete-field">
+                        <label for="title-input">Compare Page Title</label>
+                        <div class="autocomplete">
+                            <input type="text" id="title-input" placeholder="Type an article or page title to add..." autocomplete="off">
+                            <ul id="autocomplete-list" class="autocomplete-items"></ul>
+                        </div>
                     </div>
                 </div>
 
@@ -81,27 +90,27 @@
                                 <td id="monthly-average"></td>
                             </tr>
                         </table>
-                        <!-- Delete page entries -->
-                        <div id="selected-titles-container"></div>
                     </div>
                 </div>
 
                 <!-- Details table below the chart -->
-                <table id="details-table">
-                    <thead>
-                        <tr>
-                            <th>Title</th>
-                            <th>Pageviews</th>
-                            <th>Monthly Average</th>
-                            <th>Edits</th>
-                            <th>Editors</th>
-                            <th>Size</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <!-- Rows will be dynamically populated -->
-                    </tbody>
-                </table>
+                <div class="details-table-card">
+                    <table id="details-table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Pageviews</th>
+                                <th>Monthly Average</th>
+                                <th>Edits</th>
+                                <th>Editors</th>
+                                <th>Size</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Rows will be dynamically populated -->
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
         <script src="/js/chart.umd.js"></script>

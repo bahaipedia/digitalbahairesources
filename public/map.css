@@ -1,6 +1,7 @@
 #map-container {
     /* Fills the viewport height between the header and footer */
-    height: calc(100vh - 160px); /* Adjust 160px to match your header/footer height */
+    height: calc(100vh - 61px); /* Adjust 160px to match your header/footer height */
+    min-height: 540px;
     width: 100%;
 }
 #map {
@@ -9,48 +10,90 @@
 }
 
 .map-controls {
-    background-color: rgba(255, 255, 255, 0.9);
-    padding: 10px;
-    border-radius: 5px;
-    box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+    background-color: var(--header-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    padding: 0.9rem 1.05rem;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-hover);
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
     line-height: 1.5;
+    max-width: 310px;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
 }
 .map-controls h3 {
     margin-top: 0;
     margin-bottom: 5px;
-    font-size: 14px;
+    font-size: 0.88rem;
 }
 .map-controls summary {
-    font-weight: bold;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.85rem;
     cursor: pointer;
-    padding: 2px 0;
+    padding: 4px 0;
+    color: var(--text);
 }
 .map-controls details {
-    margin-bottom: 10px;
+    margin-bottom: 0.7rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.6rem;
+}
+.map-controls details:last-child {
+    margin-bottom: 0;
+    border-bottom: none;
+    padding-bottom: 0;
 }
 .map-controls .legend-item {
     display: flex;
     align-items: center;
     margin-bottom: 5px;
+    color: var(--text-muted);
 }
 .map-controls .legend-item img {
-    width: 25px; /* Smaller icons for the legend */
+    width: 22px; /* Smaller icons for the legend */
     height: auto;
     margin-right: 8px;
 }
 .map-controls .filter-item {
     display: block;
+    margin: 3px 0;
+    color: var(--text-muted);
+}
+.map-controls .filter-item input[type="checkbox"] {
+    accent-color: #1d4ed8;
+    margin-right: 4px;
 }
 .map-controls textarea {
     width: 100%;
     min-width: 250px;
-    height: 150px;
-    font-family: monospace;
-    font-size: 12px;
-    margin-top: 5px;
+    height: 145px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    margin-top: 6px;
+    padding: 0.5rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
 }
 .map-controls button {
-    margin-top: 5px;
-    padding: 5px 10px;
+    margin-top: 8px;
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    border: none;
+    background: #1d4ed8;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 600;
     cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+.map-controls button:hover {
+    background: #1e40af;
 }

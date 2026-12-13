@@ -370,24 +370,41 @@ document.addEventListener('DOMContentLoaded', () => {
             return null;
         }
 
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const textColor = isDark ? '#e2e8f0' : '#0f172a';
+        const mutedColor = isDark ? '#94a3b8' : '#475569';
+        const borderColor = isDark ? '#131b2e' : '#ffffff';
+
         return new Chart(canvas, {
-            type: 'pie',
+            type: 'doughnut',
             data: {
                 labels: chartData.map(item => item.label), 
                 datasets: [{
                     data: chartData.map(item => Number(item.value) || 0),
-                    backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#C9CBCF']
+                    backgroundColor: ['#1d4ed8', '#0ea5e9', '#6366f1', '#14b8a6', '#f59e0b', '#94a3b8'],
+                    borderColor: borderColor,
+                    borderWidth: 2
                 }]
             },
             options: {
-                responsive: false, 
-                maintainAspectRatio: true, 
+                responsive: true, 
+                maintainAspectRatio: false,
+                cutout: '62%',
                 plugins: {
-                    legend: { position: 'right' },
-                    title: { display: true, text: title }
+                    legend: {
+                        position: 'right',
+                        labels: { color: mutedColor, boxWidth: 12, padding: 14, font: { family: 'Inter, sans-serif', size: 12 } }
+                    },
+                    title: {
+                        display: true,
+                        text: title,
+                        color: textColor,
+                        font: { family: 'Plus Jakarta Sans, Inter, sans-serif', size: 14, weight: '700' },
+                        padding: { bottom: 12 }
+                    }
                 },
                 layout: {
-                    padding: 10
+                    padding: 8
                 }
             }
         });
@@ -396,6 +413,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Event listener for metric dropdown change
     metricSelect.addEventListener('change', fetchChartData);
     window.addEventListener('traffic-overview:refresh', fetchChartData);
+    window.addEventListener('dbr:themechange', fetchChartData);
 
     // Initial Fetch
     fetchChartData();

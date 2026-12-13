@@ -110,13 +110,18 @@ document.addEventListener('DOMContentLoaded', () => {
         // Create datasets for each title
         Object.keys(dataByTitle).forEach((title, index) => {
             const datasetData = labels.map(label => dataByTitle[title][label] || 0);
+            const lineColor = getColor(index);
 
             datasets.push({
                 label: title,
                 data: datasetData,
                 fill: false,
-                borderColor: getColor(index),
-                tension: 0.1
+                borderColor: lineColor,
+                backgroundColor: lineColor,
+                borderWidth: 2.3,
+                pointRadius: 3,
+                pointHoverRadius: 5,
+                tension: 0.25
             });
         });
 
@@ -133,6 +138,10 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Destroy existing chart if it exists
         if (chart) chart.destroy();
+
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const tickColor = isDark ? '#94a3b8' : '#475569';
+        const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.07)';
 
         // Render new chart
         chart = new Chart(chartCanvas, {
@@ -153,20 +162,27 @@ document.addEventListener('DOMContentLoaded', () => {
                         intersect: false
                     },
                     legend: {
-                        display: true
+                        display: true,
+                        labels: { color: tickColor, font: { family: 'Inter, sans-serif', size: 12 } }
                     }
                 },
                 scales: {
                     x: {
+                        ticks: { color: tickColor },
+                        grid: { color: gridColor },
                         title: {
                             display: true,
-                            text: 'Month'
+                            text: 'Month',
+                            color: tickColor
                         }
                     },
                     y: {
+                        ticks: { color: tickColor },
+                        grid: { color: gridColor },
                         title: {
                             display: true,
-                            text: 'Hits'
+                            text: 'Hits',
+                            color: tickColor
                         },
                         beginAtZero: true
                     }
@@ -413,7 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Function to generate consistent colors
     const getColor = (index) => {
-        const colors = ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'];
+        const colors = ['#2563eb', '#0ea5e9', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899'];
         return colors[index % colors.length];
     };
 
@@ -506,6 +522,12 @@ document.addEventListener('DOMContentLoaded', () => {
             fetchAndRenderDefaultData();
         }
         inPopstate = false;
+    });
+
+    window.addEventListener('dbr:themechange', () => {
+        if (selectedTitles.length > 0) {
+            renderChart();
+        }
     });
 
     // Initialize the chart with default data

@@ -1,31 +1,45 @@
-/* Main content */
-.main-content {
-    flex: 1;
-    padding: 1rem;
+/* Top URLs Card & Table */
+#urls-highlight {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
 }
-.container {
-    display: flex;
-    width: 100%;
+
+#urls-highlight h2 {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
 }
 
 /* General Table Styling */
 #urls-highlight table {
     width: 100%;
     border-collapse: collapse;
-    margin: 1rem 0;
-    font-family: Arial, sans-serif;
-    font-size: 14px;
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
     text-align: left;
-    background-color: #f9f9f9;
-    border: 1px solid #ddd;
+    background-color: var(--surface);
+    font-variant-numeric: tabular-nums;
 }
 
 /* Header Styling */
 #urls-highlight th {
-    background-color: #f2f2f2;
-    color: #333;
-    padding: 10px;
-    border: 1px solid #ddd;
+    background-color: var(--bg-subtle);
+    color: var(--text-faint);
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.75rem 1.15rem;
+    border-bottom: 1px solid var(--border);
     text-align: left;
 }
 
@@ -33,50 +47,57 @@
 #urls-highlight th.hits-header,
 #urls-highlight th.entry-header,
 #urls-highlight th.exit-header {
-    text-align: center; /* Center align Hits, Entry, Exit labels */
+    text-align: right; /* Center align Hits, Entry, Exit labels */
+    width: 110px;
 }
 
 /* Row Styling */
 #urls-highlight td {
-    padding: 10px;
-    border: 1px solid #ddd;
-    word-wrap: break-word;
+    padding: 0.75rem 1.15rem;
+    border-bottom: 1px solid var(--border);
+    word-break: break-word;
+    color: var(--text);
+}
+
+#urls-highlight tbody tr:last-child td {
+    border-bottom: none;
 }
 
 /* Center Align Data for Numeric Columns */
 #urls-highlight td.hits-data,
 #urls-highlight td.entry-data,
 #urls-highlight td.exit-data {
-    text-align: center; /* Center align Hits, Entry, Exit data */
+    text-align: right; /* Center align Hits, Entry, Exit data */
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+#urls-highlight td.hits-data {
+    font-weight: 700;
+    color: var(--text);
 }
 
 /* Rank Column */
 #urls-highlight th.rank-header,
 #urls-highlight td.rank-data {
-    width: 50px; /* Narrower column for Rank */
+    width: 68px; /* Narrower column for Rank */
     text-align: left; /* Left align Rank label and data */
-}
-
-/* Alternating Row Colors */
-#urls-highlight tbody tr:nth-child(odd) {
-    background-color: #ffffff;
-}
-
-#urls-highlight tbody tr:nth-child(even) {
-    background-color: #f7f7f7;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-faint);
 }
 
 /* Hover Effect for Rows */
 #urls-highlight tbody tr:hover {
-    background-color: #e9f5ff;
+    background-color: var(--bg-subtle);
 }
 
 /* Responsive Table */
 @media (max-width: 768px) {
     #urls-highlight table {
-        font-size: 12px;
+        font-size: 0.83rem;
     }
     #urls-highlight th, #urls-highlight td {
-        padding: 8px;
+        padding: 0.6rem 0.8rem;
     }
 }
