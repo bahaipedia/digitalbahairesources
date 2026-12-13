@@ -598,31 +598,54 @@ app.get('/api/traffic-stats', async (req, res) => {
         if (timeWindow === '30d') {
             const end = new Date();
             const start = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate() - 29));
-            const startYear = start.getUTCFullYear();
-            const endYear = end.getUTCFullYear();
-            const startYmd = startYear * 10000 + (start.getUTCMonth() + 1) * 100 + start.getUTCDate();
-            const endYmd = endYear * 10000 + (end.getUTCMonth() + 1) * 100 + end.getUTCDate();
+            const startYm = start.getUTCFullYear() * 100 + (start.getUTCMonth() + 1);
+            const endYm = end.getUTCFullYear() * 100 + (end.getUTCMonth() + 1);
+            const startYmd = startYm * 100 + start.getUTCDate();
+            const endYmd = endYm * 100 + end.getUTCDate();
 
             const rollingQuery = `
                 SELECT 
-                    COALESCE(SUM(number_of_visits), 0) AS total_visits,
-                    COALESCE(SUM(pages), 0) AS total_pages,
-                    COALESCE(SUM(hits), 0) AS total_hits,
-                    COALESCE(SUM(bandwidth), 0) AS total_bandwidth
-                FROM summary
-                WHERE 
-                    day > 0 AND
-                    (? IS NULL OR website_id = ?) AND 
-                    (? IS NULL OR server_id = ?) AND 
-                    year BETWEEN ? AND ? AND
-                    (year * 10000 + month * 100 + day) BETWEEN ? AND ?;
+                    COALESCE(ROUND(SUM(
+                        CASE
+                            WHEN m.month_visits > 0 THEN m.month_uniques * (m.window_visits / m.month_visits)
+                            WHEN m.month_days > 0 THEN m.month_uniques * (m.window_days / m.month_days)
+                            ELSE 0
+                        END
+                    )), 0) AS unique_visitors,
+                    COALESCE(SUM(m.window_visits), 0) AS total_visits,
+                    COALESCE(SUM(m.window_pages), 0) AS total_pages,
+                    COALESCE(SUM(m.window_hits), 0) AS total_hits,
+                    COALESCE(SUM(m.window_bandwidth), 0) AS total_bandwidth
+                FROM (
+                    SELECT
+                        year,
+                        month,
+                        SUM(CASE WHEN day = 0 THEN unique_visitors ELSE 0 END) AS month_uniques,
+                        SUM(CASE WHEN day > 0 THEN number_of_visits ELSE 0 END) AS month_visits,
+                        COUNT(DISTINCT CASE WHEN day > 0 THEN day END) AS month_days,
+                        SUM(CASE WHEN day > 0 AND (year * 10000 + month * 100 + day) BETWEEN ? AND ? THEN number_of_visits ELSE 0 END) AS window_visits,
+                        COUNT(DISTINCT CASE WHEN day > 0 AND (year * 10000 + month * 100 + day) BETWEEN ? AND ? THEN day END) AS window_days,
+                        SUM(CASE WHEN day > 0 AND (year * 10000 + month * 100 + day) BETWEEN ? AND ? THEN pages ELSE 0 END) AS window_pages,
+                        SUM(CASE WHEN day > 0 AND (year * 10000 + month * 100 + day) BETWEEN ? AND ? THEN hits ELSE 0 END) AS window_hits,
+                        SUM(CASE WHEN day > 0 AND (year * 10000 + month * 100 + day) BETWEEN ? AND ? THEN bandwidth ELSE 0 END) AS window_bandwidth
+                    FROM summary
+                    WHERE
+                        (? IS NULL OR website_id = ?) AND
+                        (? IS NULL OR server_id = ?) AND
+                        (year * 100 + month) BETWEEN ? AND ?
+                    GROUP BY year, month
+                ) AS m;
             `;
 
             const [rollingResults] = await pool.query(rollingQuery, [
+                startYmd, endYmd,
+                startYmd, endYmd,
+                startYmd, endYmd,
+                startYmd, endYmd,
+                startYmd, endYmd,
                 websiteParam, websiteParam,
                 serverParam, serverParam,
-                startYear, endYear,
-                startYmd, endYmd
+                startYm, endYm
             ]);
 
             return res.json(rollingResults[0] || {});
