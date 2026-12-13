@@ -344,7 +344,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 dailyTableBody.innerHTML = `
                     <tr>
-                        <td colspan="6">No data available for the selected filters.</td>
+                        <td colspan="5">No data available for the selected filters.</td>
                     </tr>
                 `;
             }
@@ -352,7 +352,7 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error('Error fetching daily history:', err);
             dailyTableBody.innerHTML = `
                 <tr>
-                    <td colspan="6">Error loading data. Please try again later.</td>
+                    <td colspan="5">Error loading data. Please try again later.</td>
                 </tr>
             `;
         }

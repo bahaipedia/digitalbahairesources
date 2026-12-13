@@ -172,6 +172,7 @@
 .monthly-history-table,
 .daily-history-table {
     width: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
     font-size: 0.9rem;
     font-variant-numeric: tabular-nums;
@@ -183,13 +184,17 @@
 .daily-history-table td {
     padding: 0.7rem 1.15rem;
     border-bottom: 1px solid var(--border);
-    text-align: right;
+    text-align: left;
 }
-.monthly-history-table th:first-child,
-.monthly-history-table td:first-child,
 .daily-history-table th:first-child,
 .daily-history-table td:first-child {
-    text-align: left;
+    width: 110px;
+    font-weight: 600;
+    color: var(--text);
+}
+.monthly-history-table th:first-child,
+.monthly-history-table td:first-child {
+    width: 135px;
     font-weight: 600;
     color: var(--text);
 }
