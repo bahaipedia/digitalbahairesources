@@ -17,6 +17,7 @@
 
             <h2>Platform and Software</h2>
             <p>Wikis like Bahaipedia use the MediaWiki platform, the same software that powers Wikipedia. Using MediaWiki ensures our websites receive continuous updates and support, and users are likely to already be familiar with its user interface.</p>
+            <p><a href="https://bahai.chat" target="_blank" rel="noopener">Bahai.chat</a> runs on a custom Next.js web interface and Python backend backed by PostgreSQL (using vector embeddings alongside full-text search). It pairs Retrieval-Augmented Generation (RAG) with a structured historical <a href="https://bahai.chat/knowledge-graph" target="_blank" rel="noopener">knowledge graph</a> and <a href="https://bahaidata.org" target="_blank" rel="noopener">Bahaidata.org</a> links to answer questions, browse annotations, and fact-check claims directly against cited passages from our digital archives.</p>
             
             <h2>Infrastructure and Hosting</h2>
             <p>Our servers are distributed across four regions: Virginia (United States), Singapore, São Paulo, and Frankfurt. A distributed setup was chosen originally to ensure the fastest possible page rendering and file download times for users worldwide. Today it has become an effective strategy for isolating and mitigating sophisticated attempts to attack or crawl substantial volumes of content.</p>
@@ -38,7 +39,6 @@
                 <li><strong>Opensearch</strong>: Fast, full-text search capabilities across our content.</li>
                 <li><strong>CloudFront</strong>: Our CDN, which distributes and caches static assets (like images, videos, and documents) globally.</li>
                 <li><strong>AWS Lambda</strong>: <a href="https://github.com/bahaipedia/lambda-edge-detect-origin">Cache misses</a> in the CDN are dynamically routed to the closest geographic origin bucket. Lambda also helps <a href="https://github.com/bahaipedia/lambda-bahaimedia-distribute-s3">distribute files</a> after they have been uploaded.</li>
-                <li><strong>Ansible and GitHub</strong>: Configuration files are centrally managed in GitHub, while Ansible automates server-specific changes before deploying updates across all regions.</li>
             </ul>
 
             <h2>Custom Extensions and Code</h2>
