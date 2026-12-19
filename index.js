@@ -2231,6 +2231,41 @@ app.delete('/api/units/:id', authenticateExtension, async (req, res) => {
     }
 });
 
+// Infer canonical trust_level (3..5) and clean author for newly created library.articles extension stub rows
+const resolveStubArticleTrustAndAuthor = (sourceCode, rawTitle, rawAuthor) => {
+    const code = String(sourceCode || '').trim().toLowerCase();
+    const title = String(rawTitle || '').trim();
+    const cleanAuthor = (rawAuthor && typeof rawAuthor === 'string' && !['Undefined', 'Other', 'Unknown'].includes(rawAuthor.trim()))
+        ? rawAuthor.trim()
+        : null;
+    const normAuthor = (cleanAuthor || '').replace(/[\u2018\u2019`']/g, '’');
+
+    const isPilgrimNoteWork = /^Paris\s+Talks\b/i.test(title) || /^[‘'’`]?Abdu[’'`]?l-Bah[aá]\s+in\s+London\b/i.test(title);
+    if (isPilgrimNoteWork) {
+        return { articleAuthor: cleanAuthor, trustLevel: 3 };
+    }
+
+    const isCentralFigureScripture = /\bB[aá]b\b/i.test(normAuthor) ||
+        /Bah[aá]’u’ll[aá]h/i.test(normAuthor) ||
+        /Abdu’l-Bah[aá]/i.test(normAuthor);
+    const isAuthoritativeGuidance = /Shoghi\s+Effendi/i.test(normAuthor) ||
+        /Universal\s+House\s+of\s+Justice/i.test(normAuthor);
+
+    if (code === 'lib') {
+        return {
+            articleAuthor: cleanAuthor,
+            trustLevel: isCentralFigureScripture ? 5 : 4
+        };
+    }
+    if (code === 'bw') {
+        return {
+            articleAuthor: cleanAuthor,
+            trustLevel: isCentralFigureScripture ? 5 : (isAuthoritativeGuidance ? 4 : 3)
+        };
+    }
+    return { articleAuthor: cleanAuthor, trustLevel: 3 };
+};
+
 // CONTRIBUTE LOGICAL UNIT
 app.post('/api/contribute/unit', authenticateExtension, async (req, res) => {
     const { 
@@ -2273,12 +2308,13 @@ app.post('/api/contribute/unit', authenticateExtension, async (req, res) => {
         if (articleRows.length > 0) {
             articleId = articleRows[0].id;
         } else {
+            const { articleAuthor, trustLevel } = resolveStubArticleTrustAndAuthor(source_code, payloadTitle, author);
             const { rows: insertedArticles } = await client.query(
-                `INSERT INTO library.articles (source_code, source_page_id, title, latest_rev_id, is_active) 
-                 VALUES ($1, $2, $3, 0, TRUE)
+                `INSERT INTO library.articles (source_code, source_page_id, title, author, trust_level, latest_rev_id, is_active) 
+                 VALUES ($1, $2, $3, $4, $5, 0, TRUE)
                  ON CONFLICT (source_code, source_page_id) DO NOTHING
                  RETURNING id`,
-                [source_code, source_page_id, payloadTitle]
+                [source_code, source_page_id, payloadTitle, articleAuthor, trustLevel]
             );
             if (insertedArticles.length > 0) {
                 articleId = insertedArticles[0].id;
