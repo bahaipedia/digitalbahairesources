@@ -2161,7 +2161,7 @@ app.put('/api/units/:id', authenticateExtension, async (req, res) => {
 
         if (start_char_index !== undefined) { values.push(start_char_index); fields.push(`start_char_index = $${values.length}`); }
         if (end_char_index !== undefined)   { values.push(end_char_index);   fields.push(`end_char_index = $${values.length}`); }
-        if (text_content !== undefined)     { values.push(text_content);     fields.push(`text_content = $${values.length}`); }
+        if (text_content !== undefined)     { values.push(text_content);     fields.push(`text_content = $${values.length}`, `rag_indexed = FALSE`); }
         if (author !== undefined)           { values.push(author);           fields.push(`author = $${values.length}`); }
         if (unit_type !== undefined)        { values.push(unit_type);        fields.push(`unit_type = $${values.length}`); }
         if (broken_index !== undefined)     { values.push(Boolean(broken_index)); fields.push(`broken_index = $${values.length}`); }
