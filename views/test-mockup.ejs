@@ -1,36 +1,38 @@
 <%
     const v = typeof variant === 'string' ? variant : 'test1';
     const variantMeta = {
-        test1: { title: 'Option 1: Tiered Flagship Bento', sub: '4 core platforms (2×2) + 6 study, reference & community tools (3×2)' },
-        test2: { title: 'Option 2: Grouped Editorial Directory', sub: '3 thematic bands with clean 2-column rows — archival, compact & scannable' },
-        test3: { title: 'Option 3: 2-Column Showcase + Filters', sub: 'Balanced 2-column grid (zero orphan) with interactive category tabs' }
-    }[v] || { title: 'Mockup Preview', sub: '' };
+        test1: { title: 'Variant A: Editorial Panels + Inline Links' },
+        test2: { title: 'Variant B: Open Canvas + Link Chips' },
+        test3: { title: 'Variant C: Structured Panels + Link Footer' }
+    }[v] || { title: 'Mockup Preview' };
 
     const projects = [
-        { id: 'bahaichat', name: 'Bahai.chat', domain: 'bahai.chat', showDomain: false, url: 'https://bahai.chat', aboutUrl: null, cat: 'AI Research', tone: 'blue', accent: '#3b82f6', group: 'core', stat: 'Knowledge graph · Verified citations', logoType: 'ai', desc: 'Source-grounded archival research platform combining a structured knowledge graph, automated fact-checking, and primary citations.' },
-        { id: 'bahaipedia', name: 'Bahaipedia', domain: 'bahaipedia.org', showDomain: true, url: 'https://bahaipedia.org', aboutUrl: '/bahaipedia', cat: 'Encyclopedia', tone: 'blue', accent: '#2563eb', group: 'core', stat: `${siteStats.bahaipediaArticles}+ articles · Multilingual`, logoType: 'img', logo: 'https://file.bahai.media/e/ee/Bahaikipedia.png', desc: 'Collaborative encyclopedia about the Bahá’í Faith across English, Spanish, German, French, Persian, and more.' },
-        { id: 'bahaiworks', name: 'Bahai.works', domain: 'bahai.works', showDomain: false, url: 'https://bahai.works', aboutUrl: '/bahaiworks', cat: 'Digital Archive', tone: 'amber', accent: '#d97706', group: 'core', stat: `${siteStats.bahaiworksWordsMillions}M+ words · ${siteStats.bahaiworksArticles}+ pages`, logoType: 'img', logo: 'https://file.bahai.media/e/e9/Bahaiworks-partial-logo.png', desc: `Digitization project hosting proofread books, historical periodicals, and transcripts totaling ${siteStats.bahaiworksWordsMillions}M+ searchable words.` },
-        { id: 'bahaimedia', name: 'Bahai.media', domain: 'bahai.media', showDomain: false, url: 'https://bahai.media', aboutUrl: '/bahaimedia', cat: 'Media Commons', tone: 'emerald', accent: '#10b981', group: 'core', stat: `${siteStats.bahaimediaFiles}+ files · ${siteStats.bahaimediaStorageGb}+ GB`, logoType: 'img', logo: 'https://file.bahai.media/2/2c/Bahaimedia.png', desc: `Shared repository of ${siteStats.bahaimediaFiles}+ historical photographs, scans, audio talks, and videos integrated across our wikis.` },
-        { id: 'bahaidata', name: 'Bahaidata', domain: 'bahaidata.org', showDomain: true, url: 'https://bahaidata.org', aboutUrl: '/bahaidata', cat: 'Structured Data', tone: 'violet', accent: '#8b5cf6', group: 'tools', stat: 'Wikibase · SPARQL', logoType: 'img', logo: 'https://file.bahai.media/1/12/Bahaidata-clean.png', desc: 'Structured Wikibase storage and SPARQL query service connecting entities across all Bahá’í digital projects.' },
-        { id: 'bahaiquest', name: 'Bahai.quest', domain: 'bahai.quest', showDomain: false, url: 'https://bahai.quest', aboutUrl: '/bahaiquest', cat: 'Concordance', tone: 'blue', accent: '#0ea5e9', group: 'tools', stat: 'Word-level index', logoType: 'img', logo: 'https://file.bahai.media/1/16/Bahaiquest_logo.png', desc: 'Fast word-level concordance and cross-reference tool for the Writings of the Central Figures.' },
-        { id: 'bahai9', name: 'Bahai9', domain: 'bahai9.com', showDomain: true, url: 'https://bahai9.com', aboutUrl: '/bahai9', cat: 'Topical Quotes', tone: 'emerald', accent: '#059669', group: 'tools', stat: 'Subject compilations', logoType: 'img', logo: 'https://file.bahai.media/4/42/B9logo.png', desc: 'Reference compilation of Bahá’í quotations organized systematically by subject and theme.' },
-        { id: 'huququlator', name: 'Huququlator', domain: 'huququlator.com', showDomain: true, url: 'https://huququlator.com', aboutUrl: '/huququlator', cat: 'Calculator', tone: 'amber', accent: '#d97706', group: 'tools', stat: 'Private · Local-only', logoType: 'img', logo: '/images/huququlator.png', desc: 'Simple, private web calculator for estimating Ḥuqúqu’lláh obligations and tracking mithqál thresholds.' },
-        { id: 'rbahai', name: 'r/bahai', domain: 'reddit.com/r/bahai', showDomain: true, url: 'https://reddit.com/r/bahai/', aboutUrl: '/rbahai', cat: 'Community', tone: 'slate', accent: '#64748b', group: 'community', stat: 'Discussion forum', logoType: 'img', logo: '/images/reddit.png', desc: 'Community forum on Reddit for questions, study discussions, and news related to the Bahá’í Faith.' },
-        { id: 'github', name: 'GitHub Organization', domain: 'github.com/bahaipedia', showDomain: true, url: 'https://github.com/bahaipedia', aboutUrl: null, cat: 'Source Code', tone: 'slate', accent: '#64748b', group: 'community', stat: 'Open source · IaC', logoType: 'github', desc: 'Custom MediaWiki extensions, infrastructure-as-code, CDN routing Lambdas, and open documentation.' }
+        { id: 'bahaichat', name: 'Bahai.chat', domain: 'bahai.chat', showDomain: false, url: 'https://bahai.chat', profileUrl: '/bahaichat', group: 'core', logoType: 'ai', stat: 'Knowledge graph & fact-checking', desc: 'Source-grounded archival research platform combining a structured knowledge graph, automated fact-checking, and verified primary citations.', links: [ { label: 'Knowledge Graph', url: 'https://bahai.chat/knowledge-graph' }, { label: 'Fact Audit', url: 'https://bahai.chat/bahaipedia' } ] },
+        { id: 'bahaipedia', name: 'Bahaipedia', domain: 'bahaipedia.org', showDomain: true, url: 'https://bahaipedia.org', profileUrl: '/bahaipedia', group: 'core', logoType: 'img', logo: 'https://file.bahai.media/e/ee/Bahaikipedia.png', stat: `${siteStats.bahaipediaArticles}+ articles`, desc: 'Collaborative encyclopedia about the Bahá’í Faith across English, Spanish, German, French, Persian, and more.', links: [ { label: 'Bahá’u’lláh', url: 'https://bahaipedia.org/Bah%C3%A1%E2%80%99u%E2%80%99ll%C3%A1h' }, { label: 'The Báb', url: 'https://bahaipedia.org/The_B%C3%A1b' }, { label: '‘Abdu’l-Bahá', url: 'https://bahaipedia.org/%E2%80%98Abdu%E2%80%99l-Bah%C3%A1' } ] },
+        { id: 'bahaiworks', name: 'Bahai.works', domain: 'bahai.works', showDomain: false, url: 'https://bahai.works', profileUrl: '/bahaiworks', group: 'core', logoType: 'img', logo: 'https://file.bahai.media/e/e9/Bahaiworks-partial-logo.png', stat: `${siteStats.bahaiworksWordsMillions}M+ words`, desc: `Digitization project hosting proofread books, historical periodicals, and transcripts totaling ${siteStats.bahaiworksWordsMillions}M+ searchable words.`, links: [ { label: 'Star of the West', url: 'https://bahai.works/Star_of_the_West' }, { label: 'Bahá’í News', url: 'https://bahai.works/Bah%C3%A1%E2%80%99%C3%AD_News' }, { label: 'World Order', url: 'https://bahai.works/World_Order' }, { label: 'Publications', url: 'https://bahai.works/Category:Publications' } ] },
+        { id: 'bahaimedia', name: 'Bahai.media', domain: 'bahai.media', showDomain: false, url: 'https://bahai.media', profileUrl: '/bahaimedia', group: 'core', logoType: 'img', logo: 'https://file.bahai.media/2/2c/Bahaimedia.png', stat: `${siteStats.bahaimediaFiles}+ files`, desc: `Shared repository of ${siteStats.bahaimediaFiles}+ historical photographs, scans, audio talks, and videos integrated across our wikis.`, links: [ { label: 'Bahá’í News (12k)', url: 'https://bahai.media/Category:Bah%C3%A1%E2%80%99%C3%AD_News' }, { label: 'The Bahá’í World (6.9k)', url: 'https://bahai.media/Category:The_Bah%C3%A1%E2%80%99%C3%AD_World' }, { label: 'World News Service (8.3k)', url: 'https://bahai.media/Category:Bah%C3%A1%E2%80%99%C3%AD_World_News_Service' } ] },
+        { id: 'bahaidata', name: 'Bahaidata', domain: 'bahaidata.org', showDomain: true, url: 'https://bahaidata.org', profileUrl: '/bahaidata', group: 'tools', logoType: 'img', logo: 'https://file.bahai.media/1/12/Bahaidata-clean.png', stat: '49,600+ items', desc: 'Structured Wikibase storage and SPARQL query service connecting entities across all Bahá’í digital projects.', links: [ { label: 'SPARQL Query', url: 'https://query.bahaidata.org/' }, { label: 'List Items', url: 'https://bahaidata.org/Special:AllPages' }, { label: 'List Properties', url: 'https://bahaidata.org/Special:ListProperties' } ] },
+        { id: 'bahaiquest', name: 'Bahai.quest', domain: 'bahai.quest', showDomain: false, url: 'https://bahai.quest', profileUrl: '/bahaiquest', group: 'tools', logoType: 'img', logo: 'https://file.bahai.media/1/16/Bahaiquest_logo.png', stat: '24,900+ words', desc: 'Fast word-level concordance and cross-reference tool for the Writings of the Central Figures.', links: [ { label: 'Compare Words', url: 'https://bahai.quest/compare' }, { label: 'About', url: 'https://bahai.quest/about' } ] },
+        { id: 'bahai9', name: 'Bahai9', domain: 'bahai9.com', showDomain: true, url: 'https://bahai9.com', profileUrl: '/bahai9', group: 'tools', logoType: 'img', logo: 'https://file.bahai.media/4/42/B9logo.png', stat: '2,290+ topics', desc: 'Reference compilation of Bahá’í quotations organized systematically by subject and theme.', links: [ { label: 'Quick Index', url: 'https://bahai9.com/wiki/Quick_Index' }, { label: 'Sacred Writings', url: 'https://bahai9.com/wiki/Sacred_Writings' }, { label: 'Courses', url: 'https://bahai9.com/wiki/Courses' } ] },
+        { id: 'huququlator', name: 'Huququlator', domain: 'huququlator.com', showDomain: true, url: 'https://huququlator.com', profileUrl: '/huququlator', group: 'tools', logoType: 'img', logo: '/images/huququlator.png', stat: 'Private · Local-only', desc: 'Simple, private web calculator for estimating Ḥuqúqu’lláh obligations and tracking mithqál thresholds.', links: [ { label: 'Open Calculator', url: 'https://huququlator.com' } ] },
+        { id: 'rbahai', name: 'r/bahai', domain: 'reddit.com/r/bahai', showDomain: true, url: 'https://reddit.com/r/bahai/', profileUrl: '/rbahai', group: 'community', logoType: 'img', logo: '/images/reddit.png', stat: 'Discussion forum', desc: 'Community forum on Reddit for questions, study discussions, and news related to the Bahá’í Faith.', links: [ { label: 'Top Discussions', url: 'https://reddit.com/r/bahai/top/' }, { label: 'New Posts', url: 'https://reddit.com/r/bahai/new/' } ] },
+        { id: 'github', name: 'GitHub Organization', domain: 'github.com/bahaipedia', showDomain: true, url: 'https://github.com/bahaipedia', profileUrl: '/github', group: 'community', logoType: 'github', stat: 'Open source', desc: 'Custom MediaWiki extensions, infrastructure-as-code, CDN routing Lambdas, and open documentation.', links: [ { label: 'Repositories', url: 'https://github.com/orgs/bahaipedia/repositories' } ] }
     ];
-    const coreProjects = projects.filter(p => p.group === 'core');
-    const toolProjects = projects.filter(p => p.group === 'tools');
-    const communityProjects = projects.filter(p => p.group === 'community');
-    const secondaryProjects = projects.filter(p => p.group !== 'core');
 
-    function renderLogoHtml(p, sizeClass) {
+    const bands = [
+        { title: 'Flagship Platforms & Archives', items: projects.filter(p => p.group === 'core') },
+        { title: 'Study, Data & Reference Tools', items: projects.filter(p => p.group === 'tools') },
+        { title: 'Community & Open Source', items: projects.filter(p => p.group === 'community') }
+    ];
+
+    function renderLogoLink(p) {
         if (p.logoType === 'ai') {
-            return `<div class="m-logo ${sizeClass} m-logo--brand-ai" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg></div>`;
+            return `<a href="${p.url}" target="_blank" rel="noopener" class="m-logo m-logo--brand-ai" aria-label="${p.name}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg></a>`;
         }
         if (p.logoType === 'github') {
-            return `<div class="m-logo ${sizeClass} m-logo--mono" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12.3c0 5.2 3.3 9.6 7.9 11.2.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.2 11.2 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.7 5.6-5.3 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6a11.8 11.8 0 0 0 7.9-11.2A11.5 11.5 0 0 0 12 .5z"/></svg></div>`;
+            return `<a href="${p.url}" target="_blank" rel="noopener" class="m-logo m-logo--mono" aria-label="${p.name}"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12.3c0 5.2 3.3 9.6 7.9 11.2.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.2 11.2 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.7 5.6-5.3 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6a11.8 11.8 0 0 0 7.9-11.2A11.5 11.5 0 0 0 12 .5z"/></svg></a>`;
         }
-        return `<div class="m-logo ${sizeClass} m-logo--light"><img src="${p.logo}" alt="${p.name} Logo"></div>`;
+        return `<a href="${p.url}" target="_blank" rel="noopener" class="m-logo m-logo--light" aria-label="${p.name}"><img src="${p.logo}" alt="${p.name} Logo"></a>`;
     }
 %>
 <!DOCTYPE html>
@@ -48,11 +50,11 @@
 
     <div class="mockup-bar" role="region" aria-label="Mockup switcher">
         <div class="mockup-bar-inner">
-            <span class="mockup-bar-label">Directory Redesign Preview</span>
+            <span class="mockup-bar-label">Option 2 A/B/C Preview</span>
             <nav class="mockup-tabs">
-                <a href="/test1#projects" class="mockup-tab <%= v === 'test1' ? 'active' : '' %>">Option 1: Tiered Bento</a>
-                <a href="/test2#projects" class="mockup-tab <%= v === 'test2' ? 'active' : '' %>">Option 2: Editorial Directory</a>
-                <a href="/test3#projects" class="mockup-tab <%= v === 'test3' ? 'active' : '' %>">Option 3: 2-Col + Filters</a>
+                <a href="/test1#projects" class="mockup-tab <%= v === 'test1' ? 'active' : '' %>">A: Panels + Inline Links</a>
+                <a href="/test2#projects" class="mockup-tab <%= v === 'test2' ? 'active' : '' %>">B: Open Canvas + Chips</a>
+                <a href="/test3#projects" class="mockup-tab <%= v === 'test3' ? 'active' : '' %>">C: Panels + Link Footer</a>
                 <a href="/#projects" class="mockup-tab">Current (/)</a>
             </nav>
         </div>
@@ -63,9 +65,7 @@
             <section class="hero">
                 <div class="eyebrow">Open Digital Infrastructure &bull; Volunteer-Driven</div>
                 <h1>Open platforms for Bahá’í reference, history &amp; research</h1>
-                <p class="hero-lead">
-                    Digital Bahá’í Resources maintains interconnected encyclopedias, proofread archives, media repositories, structured Wikibase data, and AI research tools accessible worldwide.
-                </p>
+                <p class="hero-lead">Digital Bahá’í Resources maintains interconnected encyclopedias, proofread archives, media repositories, structured Wikibase data, and AI research tools accessible worldwide.</p>
                 <div class="hero-actions">
                     <a href="#projects" class="btn-primary">Browse All Projects</a>
                     <a href="/traffic-stats" class="btn-secondary">Live Traffic Metrics</a>
@@ -81,97 +81,33 @@
             </div>
 
             <section id="projects">
+                <div class="section-head">
+                    <h2>Directory of Projects</h2>
+                    <p class="section-sub">10 interconnected platforms maintained by global contributors.</p>
+                </div>
                 <% if (v === 'test1') { %>
-                <div class="section-head">
-                    <h2>Directory of Projects</h2>
-                    <p class="section-sub"><%= variantMeta.sub %></p>
-                </div>
-
-                <div class="m1-tier-label">Core Platforms &amp; Archives</div>
-                <div class="m1-core-grid">
-                    <% coreProjects.forEach(p => { %>
-                    <article class="m1-core-card" style="--card-accent: <%= p.accent %>">
-                        <div class="m1-core-head">
-                            <%- renderLogoHtml(p, 'm-logo--lg') %>
-                            <div class="m1-core-titles">
-                                <span class="m-cat m-cat--<%= p.tone %>"><%= p.cat %></span>
-                                <h3><a href="<%= p.url %>" target="_blank" rel="noopener"><%= p.name %></a></h3>
-                            </div>
-                            <span class="ext-arrow" aria-hidden="true">↗</span>
-                        </div>
-                        <p><%= p.desc %></p>
-                        <div class="m1-core-foot">
-                            <span class="m1-stat"><%= p.stat %></span>
-                            <div class="m1-links">
-                                <% if (p.aboutUrl) { %><a href="<%= p.aboutUrl %>" class="m1-about-link">About</a><% } %>
-                                <span class="m1-visit"><%= p.domain %> ↗</span>
-                            </div>
-                        </div>
-                    </article>
-                    <% }) %>
-                </div>
-
-                <div class="m1-tier-label m1-tier-label--spaced">Study Tools, Data &amp; Community</div>
-                <div class="m1-tools-grid">
-                    <% secondaryProjects.forEach(p => { %>
-                    <article class="m1-tool-card">
-                        <div class="m1-tool-head">
-                            <%- renderLogoHtml(p, 'm-logo--sm') %>
-                            <div class="m1-tool-meta">
-                                <h3>
-                                    <a href="<%= p.url %>" target="_blank" rel="noopener"><%= p.name %></a>
-                                    <span class="ext-arrow" aria-hidden="true">↗</span>
-                                </h3>
-                                <span class="m-cat m-cat--<%= p.tone %>"><%= p.cat %></span>
-                            </div>
-                        </div>
-                        <p><%= p.desc %></p>
-                        <div class="m1-tool-foot">
-                            <span><%= p.stat %></span>
-                            <% if (p.aboutUrl) { %><a href="<%= p.aboutUrl %>">About →</a><% } else { %><span><%= p.domain %></span><% } %>
-                        </div>
-                    </article>
-                    <% }) %>
-                </div>
-
-                <% } else if (v === 'test2') { %>
-                <div class="section-head">
-                    <h2>Directory of Projects</h2>
-                    <p class="section-sub"><%= variantMeta.sub %></p>
-                </div>
-
-                <div class="m2-groups">
-                    <%
-                        const bands = [
-                            { title: 'Flagship Platforms & Archives', sub: 'Primary research, encyclopedia, text & media repositories', items: coreProjects },
-                            { title: 'Study, Data & Reference Tools', sub: 'Structured data, concordance, quotations & utilities', items: toolProjects },
-                            { title: 'Community & Open Source', sub: 'Public discussion and open infrastructure repositories', items: communityProjects }
-                        ];
-                    %>
+                <div class="ma-groups">
                     <% bands.forEach(band => { %>
-                    <div class="m2-group">
-                        <div class="m2-group-head">
+                    <div class="ma-group">
+                        <div class="ma-group-head">
                             <h3><%= band.title %></h3>
-                            <span><%= band.sub %></span>
                         </div>
-                        <div class="m2-rows">
+                        <div class="ma-rows">
                             <% band.items.forEach(p => { %>
-                            <article class="m2-row">
-                                <%- renderLogoHtml(p, '') %>
-                                <div class="m2-row-body">
-                                    <div class="m2-row-top">
-                                        <div class="m2-row-title">
-                                            <h4><a href="<%= p.url %>" target="_blank" rel="noopener"><%= p.name %></a></h4>
-                                            <% if (p.showDomain) { %><span class="m2-row-domain"><%= p.domain %></span><% } %>
-                                        </div>
-                                        <span class="ext-arrow" aria-hidden="true">↗</span>
+                            <article class="ma-row">
+                                <%- renderLogoLink(p) %>
+                                <div class="ma-body">
+                                    <div class="ma-title-line">
+                                        <h4><a href="<%= p.url %>" target="_blank" rel="noopener"><%= p.name %></a></h4>
+                                        <% if (p.showDomain) { %><span class="m-domain"><%= p.domain %></span><% } %>
                                     </div>
                                     <p><%= p.desc %></p>
-                                    <div class="m2-row-meta">
-                                        <span class="m-cat m-cat--<%= p.tone %>"><%= p.cat %></span>
-                                        <span>&bull;</span>
-                                        <span><%= p.stat %></span>
-                                        <% if (p.aboutUrl) { %><span>&bull;</span><a href="<%= p.aboutUrl %>">Project profile</a><% } %>
+                                    <div class="ma-links">
+                                        <a href="<%= p.profileUrl %>" class="ma-profile">Project profile</a>
+                                        <% p.links.forEach(lk => { %>
+                                        <span class="ma-sep" aria-hidden="true">&middot;</span>
+                                        <a href="<%= lk.url %>" target="_blank" rel="noopener"><%= lk.label %></a>
+                                        <% }) %>
                                     </div>
                                 </div>
                             </article>
@@ -180,68 +116,74 @@
                     </div>
                     <% }) %>
                 </div>
-                <% } else { %>
-                <div class="section-head">
-                    <div>
-                        <h2>Directory of Projects</h2>
-                        <p class="section-sub"><%= variantMeta.sub %></p>
-                    </div>
-                    <div class="m3-filter-bar" role="tablist" aria-label="Filter projects by category">
-                        <button type="button" class="m3-filter-btn active" data-filter="all" role="tab" aria-selected="true">All (10)</button>
-                        <button type="button" class="m3-filter-btn" data-filter="core" role="tab" aria-selected="false">Platforms &amp; Archives (4)</button>
-                        <button type="button" class="m3-filter-btn" data-filter="tools" role="tab" aria-selected="false">Study &amp; Data (4)</button>
-                        <button type="button" class="m3-filter-btn" data-filter="community" role="tab" aria-selected="false">Community &amp; Code (2)</button>
-                    </div>
-                </div>
 
-                <div class="m3-grid" id="m3Grid">
-                    <% projects.forEach(p => { %>
-                    <article class="m3-card" data-group="<%= p.group %>">
-                        <div class="m3-card-head">
-                            <%- renderLogoHtml(p, '') %>
-                            <div class="m3-card-titles">
-                                <h3>
-                                    <a href="<%= p.url %>" target="_blank" rel="noopener"><%= p.name %></a>
-                                    <span class="ext-arrow" aria-hidden="true">↗</span>
-                                </h3>
-                                <div class="m3-card-sub">
-                                    <span class="m-cat m-cat--<%= p.tone %>"><%= p.cat %></span>
-                                    <% if (p.showDomain) { %>
-                                    <span style="color: var(--text-faint);">&bull;</span>
-                                    <span class="m2-row-domain"><%= p.domain %></span>
-                                    <% } %>
+                <% } else if (v === 'test2') { %>
+                <div class="mb-groups">
+                    <% bands.forEach(band => { %>
+                    <div class="mb-group">
+                        <div class="mb-group-head">
+                            <h3><%= band.title %></h3>
+                        </div>
+                        <div class="mb-rows">
+                            <% band.items.forEach(p => { %>
+                            <article class="mb-row">
+                                <%- renderLogoLink(p) %>
+                                <div class="mb-body">
+                                    <div class="mb-title-line">
+                                        <h4><a href="<%= p.url %>" target="_blank" rel="noopener"><%= p.name %></a></h4>
+                                        <% if (p.showDomain) { %><span class="m-domain"><%= p.domain %></span><% } %>
+                                    </div>
+                                    <p><%= p.desc %></p>
+                                    <div class="mb-chips">
+                                        <a href="<%= p.profileUrl %>" class="mb-chip mb-chip--profile">Project profile</a>
+                                        <% p.links.forEach(lk => { %>
+                                        <a href="<%= lk.url %>" target="_blank" rel="noopener" class="mb-chip"><%= lk.label %></a>
+                                        <% }) %>
+                                    </div>
                                 </div>
-                            </div>
+                            </article>
+                            <% }) %>
                         </div>
-                        <p><%= p.desc %></p>
-                        <div class="m3-card-foot">
-                            <span class="m1-stat"><%= p.stat %></span>
-                            <div class="m1-links">
-                                <% if (p.aboutUrl) { %><a href="<%= p.aboutUrl %>" class="m1-about-link">Profile →</a><% } %>
-                            </div>
-                        </div>
-                    </article>
+                    </div>
                     <% }) %>
                 </div>
-                <script>
-                    (function () {
-                        var btns = document.querySelectorAll('.m3-filter-btn');
-                        var cards = document.querySelectorAll('#m3Grid .m3-card');
-                        btns.forEach(function (btn) {
-                            btn.addEventListener('click', function () {
-                                var f = btn.getAttribute('data-filter');
-                                btns.forEach(function (b) {
-                                    var active = b === btn;
-                                    b.classList.toggle('active', active);
-                                    b.setAttribute('aria-selected', active ? 'true' : 'false');
-                                });
-                                cards.forEach(function (c) {
-                                    c.hidden = (f !== 'all' && c.getAttribute('data-group') !== f);
-                                });
-                            });
-                        });
-                    })();
-                </script>
+
+                <% } else { %>
+                <div class="mc-groups">
+                    <% bands.forEach(band => { %>
+                    <div class="mc-group">
+                        <div class="mc-group-head">
+                            <h3><%= band.title %></h3>
+                        </div>
+                        <div class="mc-rows">
+                            <% band.items.forEach(p => { %>
+                            <article class="mc-row">
+                                <div class="mc-main">
+                                    <%- renderLogoLink(p) %>
+                                    <div class="mc-body">
+                                        <div class="mc-head-line">
+                                            <div class="mc-head-left">
+                                                <h4><a href="<%= p.url %>" target="_blank" rel="noopener"><%= p.name %></a></h4>
+                                                <% if (p.showDomain) { %><span class="m-domain"><%= p.domain %></span><% } %>
+                                            </div>
+                                            <span class="mc-stat"><%= p.stat %></span>
+                                        </div>
+                                        <p><%= p.desc %></p>
+                                    </div>
+                                </div>
+                                <div class="mc-foot">
+                                    <a href="<%= p.profileUrl %>" class="mc-profile">Project profile</a>
+                                    <% p.links.forEach(lk => { %>
+                                    <span class="ma-sep" aria-hidden="true">&middot;</span>
+                                    <a href="<%= lk.url %>" target="_blank" rel="noopener"><%= lk.label %></a>
+                                    <% }) %>
+                                </div>
+                            </article>
+                            <% }) %>
+                        </div>
+                    </div>
+                    <% }) %>
+                </div>
                 <% } %>
             </section>
 
@@ -251,7 +193,7 @@
                     <h2>Bahá’í Text Annotation Tool for Chrome</h2>
                     <p>Highlight passages on <strong>bahai.org/library</strong> and <strong>bahai.works</strong>, build a private hierarchical tag map for personal study, and help researchers catalog Tablets and letters hidden inside early periodicals.</p>
                     <div class="spotlight-actions">
-                        <a href="https://chromewebstore.google.com/detail/bah%C3%A1%E2%80%99%C3%AD-text-annotation-to/pkicpjodacifjhdmnagelejplaeojdjo" target="_blank" rel="noopener" class="btn-white">Add to Chrome ↗</a>
+                        <a href="https://chromewebstore.google.com/detail/bah%C3%A1%E2%80%99%C3%AD-text-annotation-to/pkicpjodacifjhdmnagelejplaeojdjo" target="_blank" rel="noopener" class="btn-white">Add to Chrome</a>
                         <a href="/chrome-extension" class="btn-ghost-light">How It Works</a>
                     </div>
                 </div>
@@ -269,4 +211,3 @@
     <%- include('partials/footer') %>
 </body>
 </html>
-
