@@ -139,6 +139,7 @@ html[data-theme="dark"] .m-logo--mono {
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-faint);
+}
 
 /* ==========================================================================
    OPTION 1: TIERED FLAGSHIP BENTO (2x2 Core) + COMPACT TOOLS (3x2)
@@ -603,10 +604,6 @@ html[data-theme="dark"] .m2-row:hover { background: rgba(59, 130, 246, 0.05); }
         grid-template-columns: 1fr;
     }
     .mockup-bar { top: 58px; }
-}
-
-
-
 }
 
 .m-cat--blue { color: #2563eb; }
