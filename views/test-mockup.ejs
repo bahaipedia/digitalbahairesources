@@ -20,9 +20,9 @@
     ];
 
     const bands = [
-        { title: 'Flagship Platforms & Archives', items: projects.filter(p => p.group === 'core') },
-        { title: 'Study, Data & Reference Tools', items: projects.filter(p => p.group === 'tools') },
-        { title: 'Community & Open Source', items: projects.filter(p => p.group === 'community') }
+        { title: 'Flagship Platforms', items: projects.filter(p => p.group === 'core') },
+        { title: 'Study & Reference Tools', items: projects.filter(p => p.group === 'tools') },
+        { title: 'Community', items: projects.filter(p => p.group === 'community') }
     ];
 
     function renderLogoLink(p) {
@@ -83,7 +83,6 @@
             <section id="projects">
                 <div class="section-head">
                     <h2>Directory of Projects</h2>
-                    <p class="section-sub">10 interconnected platforms maintained by global contributors.</p>
                 </div>
                 <% if (v === 'test1') { %>
                 <div class="ma-groups">
