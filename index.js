@@ -445,9 +445,6 @@ app.use((req, res, next) => {
 
 // Routes
 app.get('/', (req, res) => res.render('index'));
-app.get('/test1', (req, res) => res.render('test-mockup', { variant: 'test1' }));
-app.get('/test2', (req, res) => res.render('test-mockup', { variant: 'test2' }));
-app.get('/test3', (req, res) => res.render('test-mockup', { variant: 'test3' }));
 app.get('/about', (req, res) => res.render('about'));
 app.get('/chrome-extension', (req, res) => res.render('chrome-extension'));
 app.get('/current-activity', (req, res) => res.render('current-activity'));

@@ -12,7 +12,6 @@
     <main class="home-main">
         <div class="page-wrap">
             <section class="hero">
-                <div class="eyebrow">Open Digital Infrastructure &bull; Volunteer-Driven</div>
                 <h1>Open platforms for Bahá’í reference, history &amp; research</h1>
                 <p class="hero-lead">
                     Digital Bahá’í Resources maintains interconnected encyclopedias, proofread archives, media repositories, structured Wikibase data, and AI research tools accessible worldwide.
@@ -25,132 +24,88 @@
             </section>
 
             <div class="metrics-strip" aria-label="Ecosystem statistics">
-                <div class="metric-item">
+                <a href="/bahaiworks" class="metric-item metric-item--link">
                     <div class="metric-val"><%= siteStats.bahaiworksWordsMillions %>M+</div>
                     <div class="metric-label">Proofread &amp; searchable words</div>
-                </div>
-                <div class="metric-item">
+                </a>
+                <a href="/bahaimedia" class="metric-item metric-item--link">
                     <div class="metric-val"><%= siteStats.bahaimediaFiles %>+</div>
                     <div class="metric-label">Public media files &amp; scans</div>
-                </div>
-                <div class="metric-item">
+                </a>
+                <a href="/technology" class="metric-item metric-item--link">
                     <div class="metric-val">4 Regions</div>
                     <div class="metric-label">US &bull; Europe &bull; Asia &bull; Brazil</div>
-                </div>
-                <div class="metric-item">
-                    <div class="metric-val">100% Open</div>
-                    <div class="metric-label">Monthly XML &amp; SPARQL access</div>
-                </div>
+                </a>
+                <a href="/database-dumps" class="metric-item metric-item--link">
+                    <div class="metric-val">Monthly XML</div>
+                    <div class="metric-label">Public wiki dumps &amp; SPARQL</div>
+                </a>
             </div>
 
             <section id="projects">
                 <div class="section-head">
                     <h2>Directory of Projects</h2>
-                    <p class="section-sub">10 interconnected platforms maintained by global contributors.</p>
                 </div>
+                <%
+                    const projects = [
+                        { name: 'Bahai.chat', url: 'https://bahai.chat', profileUrl: '/bahaichat', group: 'core', logoType: 'ai', desc: 'Research assistant for the Bahá’í Writings and history, with a knowledge graph and citation fact-checking.', links: [ { label: 'Knowledge Graph', url: 'https://bahai.chat/knowledge-graph' }, { label: 'Fact Audit', url: 'https://bahai.chat/bahaipedia' } ] },
+                        { name: 'Bahaipedia', url: 'https://bahaipedia.org', profileUrl: '/bahaipedia', group: 'core', logoType: 'img', logo: 'https://file.bahai.media/e/ee/Bahaikipedia.png', desc: 'Collaborative encyclopedia covering Bahá’í history, teachings, biographies, and communities in multiple languages.', links: [ { label: 'Bahá’u’lláh', url: 'https://bahaipedia.org/Bah%C3%A1%E2%80%99u%E2%80%99ll%C3%A1h' }, { label: 'The Báb', url: 'https://bahaipedia.org/The_B%C3%A1b' }, { label: '‘Abdu’l-Bahá', url: 'https://bahaipedia.org/%E2%80%98Abdu%E2%80%99l-Bah%C3%A1' } ] },
+                        { name: 'Bahai.works', url: 'https://bahai.works', profileUrl: '/bahaiworks', group: 'core', logoType: 'img', logo: 'https://file.bahai.media/e/e9/Bahaiworks-partial-logo.png', desc: `Searchable library of proofread books, historical periodicals, and talk transcripts totaling ${siteStats.bahaiworksWordsMillions}M+ words.`, links: [ { label: 'Star of the West', url: 'https://bahai.works/Star_of_the_West' }, { label: 'Bahá’í News', url: 'https://bahai.works/Bah%C3%A1%E2%80%99%C3%AD_News' }, { label: 'World Order', url: 'https://bahai.works/World_Order' } ] },
+                        { name: 'Bahai.media', url: 'https://bahai.media', profileUrl: '/bahaimedia', group: 'core', logoType: 'img', logo: 'https://file.bahai.media/2/2c/Bahaimedia.png', desc: `Shared repository of ${siteStats.bahaimediaFiles}+ historical photographs, document scans, audio talks, and videos used across our wikis.`, links: [ { label: 'Bahá’í News', url: 'https://bahai.media/Category:Bah%C3%A1%E2%80%99%C3%AD_News' }, { label: 'The Bahá’í World', url: 'https://bahai.media/Category:The_Bah%C3%A1%E2%80%99%C3%AD_World' }, { label: 'World News Service', url: 'https://bahai.media/Category:Bah%C3%A1%E2%80%99%C3%AD_World_News_Service' } ] },
+                        { name: 'Bahaidata', url: 'https://bahaidata.org', profileUrl: '/bahaidata', group: 'tools', logoType: 'img', logo: 'https://file.bahai.media/1/12/Bahaidata-clean.png', desc: 'Wikibase database and SPARQL service connecting people, publications, and citations across our sister wikis.', links: [ { label: 'SPARQL', url: 'https://query.bahaidata.org/' }, { label: 'List of items', url: 'https://bahaidata.org/Special:AllPages' }, { label: 'List of properties', url: 'https://bahaidata.org/Special:ListProperties' } ] },
+                        { name: 'Bahai.quest', url: 'https://bahai.quest', profileUrl: '/bahaiquest', group: 'tools', logoType: 'img', logo: 'https://file.bahai.media/1/16/Bahaiquest_logo.png', desc: 'Word-level concordance and cross-reference tool for the Writings of the Central Figures.', links: [ { label: 'Compare words', url: 'https://bahai.quest/compare' } ] },
+                        { name: 'Bahai9', url: 'https://bahai9.com', profileUrl: '/bahai9', group: 'tools', logoType: 'img', logo: 'https://file.bahai.media/4/42/B9logo.png', desc: 'Topical compendium of Bahá’í quotations and references organized by subject and theme.', links: [ { label: 'Quick index', url: 'https://bahai9.com/wiki/Quick_Index' }, { label: 'Sacred Writings', url: 'https://bahai9.com/wiki/Sacred_Writings' }, { label: 'Courses', url: 'https://bahai9.com/wiki/Courses' } ] },
+                        { name: 'Huququlator', url: 'https://huququlator.com', profileUrl: '/huququlator', group: 'tools', logoType: 'img', logo: '/images/huququlator.png', desc: 'Web calculator for estimating Ḥuqúqu’lláh obligations, tracking mithqál thresholds, and logging payments over time.', links: [] },
+                        { name: 'r/bahai', url: 'https://reddit.com/r/bahai/', profileUrl: null, group: 'community', logoType: 'img', logo: '/images/reddit.png', desc: 'Reddit community for questions, study discussions, and news related to the Bahá’í Faith.', links: [] },
+                        { name: 'GitHub Organization', url: 'https://github.com/bahaipedia', profileUrl: null, group: 'community', logoType: 'github', desc: 'Open-source MediaWiki extensions, infrastructure configuration, and technical documentation.', links: [] }
+                    ];
+                    const bands = [
+                        { title: 'Flagship Platforms', items: projects.filter(p => p.group === 'core') },
+                        { title: 'Study & Reference Tools', items: projects.filter(p => p.group === 'tools') },
+                        { title: 'Community', items: projects.filter(p => p.group === 'community') }
+                    ];
+                %>
 
-                <div class="projects-grid">
-                    <a href="https://bahai.chat" target="_blank" rel="noopener" class="project-card">
-                        <div class="card-top">
-                            <div class="logo-box logo-box-accent">
-                                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>
-                            </div>
-                            <span class="cat-pill">AI Research</span>
+                <div class="dir-groups">
+                    <% bands.forEach(band => { %>
+                    <div class="dir-group">
+                        <div class="dir-group-head">
+                            <h3><%= band.title %></h3>
                         </div>
-                        <h3>Bahai.chat <span class="ext-arrow">↗</span></h3>
-                        <div class="domain-mono">bahai.chat</div>
-                        <p>AI-assisted research interface, structured knowledge graph, and source-grounded citation verification.</p>
-                    </a>
-
-                    <a href="https://bahaipedia.org" target="_blank" rel="noopener" class="project-card">
-                        <div class="card-top">
-                            <div class="logo-box logo-box-light"><img src="https://file.bahai.media/e/ee/Bahaikipedia.png" alt="Bahaipedia Logo"></div>
-                            <span class="cat-pill">Encyclopedia</span>
+                        <div class="dir-rows">
+                            <% band.items.forEach(p => { %>
+                            <article class="dir-row">
+                                <% if (p.logoType === 'ai') { %>
+                                <a href="<%= p.url %>" target="_blank" rel="noopener" class="dir-logo dir-logo--brand-ai" aria-label="<%= p.name %>">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>
+                                </a>
+                                <% } else if (p.logoType === 'github') { %>
+                                <a href="<%= p.url %>" target="_blank" rel="noopener" class="dir-logo dir-logo--mono" aria-label="<%= p.name %>">
+                                    <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12.3c0 5.2 3.3 9.6 7.9 11.2.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.2 11.2 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.7 5.6-5.3 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6a11.8 11.8 0 0 0 7.9-11.2A11.5 11.5 0 0 0 12 .5z"/></svg>
+                                </a>
+                                <% } else { %>
+                                <a href="<%= p.url %>" target="_blank" rel="noopener" class="dir-logo dir-logo--light" aria-label="<%= p.name %>">
+                                    <img src="<%= p.logo %>" alt="<%= p.name %> Logo">
+                                </a>
+                                <% } %>
+                                <div class="dir-body">
+                                    <h4><a href="<%= p.url %>" target="_blank" rel="noopener"><%= p.name %></a></h4>
+                                    <p><%= p.desc %></p>
+                                    <% if (p.profileUrl || p.links.length) { %>
+                                    <div class="dir-links">
+                                        <% if (p.profileUrl) { %><a href="<%= p.profileUrl %>" class="dir-profile">Project profile</a><% } %>
+                                        <% p.links.forEach((lk, idx) => { %>
+                                        <% if (p.profileUrl || idx > 0) { %><span class="dir-sep" aria-hidden="true">&middot;</span><% } %>
+                                        <a href="<%= lk.url %>" target="_blank" rel="noopener"><%= lk.label %></a>
+                                        <% }) %>
+                                    </div>
+                                    <% } %>
+                                </div>
+                            </article>
+                            <% }) %>
                         </div>
-                        <h3>Bahaipedia <span class="ext-arrow">↗</span></h3>
-                        <div class="domain-mono">bahaipedia.org</div>
-                        <p>Collaborative encyclopedia about the Bahá’í Faith across English, Spanish, German, French, Persian, and more.</p>
-                    </a>
-                    <a href="https://bahai.works" target="_blank" rel="noopener" class="project-card">
-                        <div class="card-top">
-                            <div class="logo-box logo-box-light"><img src="https://file.bahai.media/e/e9/Bahaiworks-partial-logo.png" alt="Bahai.works Logo"></div>
-                            <span class="cat-pill">Digital Archive</span>
-                        </div>
-                        <h3>Bahai.works <span class="ext-arrow">↗</span></h3>
-                        <div class="domain-mono">bahai.works</div>
-                        <p>Digitization project hosting proofread books, historical periodicals, and transcripts totaling <%= siteStats.bahaiworksWordsMillions %>M+ words.</p>
-                    </a>
-
-                    <a href="https://bahai.media" target="_blank" rel="noopener" class="project-card">
-                        <div class="card-top">
-                            <div class="logo-box logo-box-light"><img src="https://file.bahai.media/2/2c/Bahaimedia.png" alt="Bahai.media Logo"></div>
-                            <span class="cat-pill">Media Commons</span>
-                        </div>
-                        <h3>Bahai.media <span class="ext-arrow">↗</span></h3>
-                        <div class="domain-mono">bahai.media</div>
-                        <p>Shared repository of <%= siteStats.bahaimediaFiles %>+ historical photographs, scans, audio talks, and videos integrated across our wikis.</p>
-                    </a>
-
-                    <a href="https://bahaidata.org" target="_blank" rel="noopener" class="project-card">
-                        <div class="card-top">
-                            <div class="logo-box logo-box-light"><img src="https://file.bahai.media/1/12/Bahaidata-clean.png" alt="Bahaidata Logo"></div>
-                            <span class="cat-pill">Structured Data</span>
-                        </div>
-                        <h3>Bahaidata <span class="ext-arrow">↗</span></h3>
-                        <div class="domain-mono">bahaidata.org</div>
-                        <p>Structured Wikibase storage and SPARQL query service connecting entities across all Bahá’í digital projects.</p>
-                    </a>
-
-                    <a href="https://bahai.quest" target="_blank" rel="noopener" class="project-card">
-                        <div class="card-top">
-                            <div class="logo-box logo-box-light"><img src="https://file.bahai.media/1/16/Bahaiquest_logo.png" alt="Bahai.quest Logo"></div>
-                            <span class="cat-pill">Concordance</span>
-                        </div>
-                        <h3>Bahai.quest <span class="ext-arrow">↗</span></h3>
-                        <div class="domain-mono">bahai.quest</div>
-                        <p>Fast word-level concordance and cross-reference tool for the Writings of the Central Figures.</p>
-                    </a>
-
-                    <a href="https://bahai9.com" target="_blank" rel="noopener" class="project-card">
-                        <div class="card-top">
-                            <div class="logo-box logo-box-light"><img src="https://file.bahai.media/4/42/B9logo.png" alt="Bahai9 Logo"></div>
-                            <span class="cat-pill">Topical Quotes</span>
-                        </div>
-                        <h3>Bahai9 <span class="ext-arrow">↗</span></h3>
-                        <div class="domain-mono">bahai9.com</div>
-                        <p>Reference compilation of Bahá’í quotations organized systematically by subject and theme.</p>
-                    </a>
-
-                    <a href="https://huququlator.com" target="_blank" rel="noopener" class="project-card">
-                        <div class="card-top">
-                            <div class="logo-box logo-box-light"><img src="/images/huququlator.png" alt="Huququlator Logo"></div>
-                            <span class="cat-pill">Calculator</span>
-                        </div>
-                        <h3>Huququlator <span class="ext-arrow">↗</span></h3>
-                        <div class="domain-mono">huququlator.com</div>
-                        <p>Simple, private web calculator for estimating Ḥuqúqu’lláh obligations and tracking mithqál thresholds.</p>
-                    </a>
-                    <a href="https://reddit.com/r/bahai/" target="_blank" rel="noopener" class="project-card">
-                        <div class="card-top">
-                            <div class="logo-box logo-box-light"><img src="/images/reddit.png" alt="r/bahai Logo"></div>
-                            <span class="cat-pill">Community</span>
-                        </div>
-                        <h3>r/bahai <span class="ext-arrow">↗</span></h3>
-                        <div class="domain-mono">reddit.com/r/bahai</div>
-                        <p>Community forum on Reddit for questions, study discussions, and news related to the Bahá’í Faith.</p>
-                    </a>
-
-                    <a href="https://github.com/bahaipedia" target="_blank" rel="noopener" class="project-card">
-                        <div class="card-top">
-                            <div class="logo-box">
-                                <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12.3c0 5.2 3.3 9.6 7.9 11.2.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.2 11.2 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.7 5.6-5.3 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6a11.8 11.8 0 0 0 7.9-11.2A11.5 11.5 0 0 0 12 .5z"/></svg>
-                            </div>
-                            <span class="cat-pill">Source Code</span>
-                        </div>
-                        <h3>GitHub Organization <span class="ext-arrow">↗</span></h3>
-                        <div class="domain-mono">github.com/bahaipedia</div>
-                        <p>Custom MediaWiki extensions, infrastructure-as-code, CDN routing Lambdas, and open documentation.</p>
-                    </a>
+                    </div>
+                    <% }) %>
                 </div>
             </section>
 
@@ -162,7 +117,7 @@
                         Highlight passages on <strong>bahai.org/library</strong> and <strong>bahai.works</strong>, build a private hierarchical tag map for personal study, and help researchers catalog Tablets and letters hidden inside early periodicals.
                     </p>
                     <div class="spotlight-actions">
-                        <a href="https://chromewebstore.google.com/detail/bah%C3%A1%E2%80%99%C3%AD-text-annotation-to/pkicpjodacifjhdmnagelejplaeojdjo" target="_blank" rel="noopener" class="btn-white">Add to Chrome ↗</a>
+                        <a href="https://chromewebstore.google.com/detail/bah%C3%A1%E2%80%99%C3%AD-text-annotation-to/pkicpjodacifjhdmnagelejplaeojdjo" target="_blank" rel="noopener" class="btn-white">Add to Chrome</a>
                         <a href="/chrome-extension" class="btn-ghost-light">How It Works</a>
                     </div>
                 </div>
