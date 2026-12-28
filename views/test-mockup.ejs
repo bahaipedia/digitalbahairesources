@@ -15,8 +15,8 @@
         { id: 'bahaiquest', name: 'Bahai.quest', url: 'https://bahai.quest', profileUrl: '/bahaiquest', group: 'tools', logoType: 'img', logo: 'https://file.bahai.media/1/16/Bahaiquest_logo.png', stat: '24,900+ words', desc: 'Word-level concordance and cross-reference tool for the Writings of the Central Figures.', links: [ { label: 'Compare words', url: 'https://bahai.quest/compare' } ] },
         { id: 'bahai9', name: 'Bahai9', url: 'https://bahai9.com', profileUrl: '/bahai9', group: 'tools', logoType: 'img', logo: 'https://file.bahai.media/4/42/B9logo.png', stat: '2,290+ topics', desc: 'Topical compendium of Bahá’í quotations and references organized by subject and theme.', links: [ { label: 'Quick index', url: 'https://bahai9.com/wiki/Quick_Index' }, { label: 'Sacred Writings', url: 'https://bahai9.com/wiki/Sacred_Writings' }, { label: 'Courses', url: 'https://bahai9.com/wiki/Courses' } ] },
         { id: 'huququlator', name: 'Huququlator', url: 'https://huququlator.com', profileUrl: '/huququlator', group: 'tools', logoType: 'img', logo: '/images/huququlator.png', stat: 'Private · Local-only', desc: 'Private browser calculator for estimating Ḥuqúqu’lláh obligations and tracking mithqál thresholds.', links: [] },
-        { id: 'rbahai', name: 'r/bahai', url: 'https://reddit.com/r/bahai/', profileUrl: '/rbahai', group: 'community', logoType: 'img', logo: '/images/reddit.png', stat: 'Discussion forum', desc: 'Reddit community for questions, study discussions, and news related to the Bahá’í Faith.', links: [ { label: 'Top discussions', url: 'https://reddit.com/r/bahai/top/' }, { label: 'Recent posts', url: 'https://reddit.com/r/bahai/new/' } ] },
-        { id: 'github', name: 'GitHub Organization', url: 'https://github.com/bahaipedia', profileUrl: '/github', group: 'community', logoType: 'github', stat: 'Open source', desc: 'Open-source MediaWiki extensions, infrastructure configuration, and technical documentation.', links: [ { label: 'Repositories', url: 'https://github.com/orgs/bahaipedia/repositories' } ] }
+        { id: 'rbahai', name: 'r/bahai', url: 'https://reddit.com/r/bahai/', profileUrl: null, group: 'community', logoType: 'img', logo: '/images/reddit.png', stat: 'Discussion forum', desc: 'Reddit community for questions, study discussions, and news related to the Bahá’í Faith.', links: [] },
+        { id: 'github', name: 'GitHub Organization', url: 'https://github.com/bahaipedia', profileUrl: null, group: 'community', logoType: 'github', stat: 'Open source', desc: 'Open-source MediaWiki extensions, infrastructure configuration, and technical documentation.', links: [] }
     ];
 
     const bands = [
@@ -100,13 +100,15 @@
                                         <h4><a href="<%= p.url %>" target="_blank" rel="noopener"><%= p.name %></a></h4>
                                     </div>
                                     <p><%= p.desc %></p>
+                                    <% if (p.profileUrl || p.links.length) { %>
                                     <div class="ma-links">
-                                        <a href="<%= p.profileUrl %>" class="ma-profile">Project profile</a>
-                                        <% p.links.forEach(lk => { %>
-                                        <span class="ma-sep" aria-hidden="true">&middot;</span>
+                                        <% if (p.profileUrl) { %><a href="<%= p.profileUrl %>" class="ma-profile">Project profile</a><% } %>
+                                        <% p.links.forEach((lk, idx) => { %>
+                                        <% if (p.profileUrl || idx > 0) { %><span class="ma-sep" aria-hidden="true">&middot;</span><% } %>
                                         <a href="<%= lk.url %>" target="_blank" rel="noopener"><%= lk.label %></a>
                                         <% }) %>
                                     </div>
+                                    <% } %>
                                 </div>
                             </article>
                             <% }) %>
@@ -131,12 +133,14 @@
                                         <h4><a href="<%= p.url %>" target="_blank" rel="noopener"><%= p.name %></a></h4>
                                     </div>
                                     <p><%= p.desc %></p>
+                                    <% if (p.profileUrl || p.links.length) { %>
                                     <div class="mb-chips">
-                                        <a href="<%= p.profileUrl %>" class="mb-chip mb-chip--profile">Project profile</a>
+                                        <% if (p.profileUrl) { %><a href="<%= p.profileUrl %>" class="mb-chip mb-chip--profile">Project profile</a><% } %>
                                         <% p.links.forEach(lk => { %>
                                         <a href="<%= lk.url %>" target="_blank" rel="noopener" class="mb-chip"><%= lk.label %></a>
                                         <% }) %>
                                     </div>
+                                    <% } %>
                                 </div>
                             </article>
                             <% }) %>
@@ -167,13 +171,15 @@
                                         <p><%= p.desc %></p>
                                     </div>
                                 </div>
+                                <% if (p.profileUrl || p.links.length) { %>
                                 <div class="mc-foot">
-                                    <a href="<%= p.profileUrl %>" class="mc-profile">Project profile</a>
-                                    <% p.links.forEach(lk => { %>
-                                    <span class="ma-sep" aria-hidden="true">&middot;</span>
+                                    <% if (p.profileUrl) { %><a href="<%= p.profileUrl %>" class="mc-profile">Project profile</a><% } %>
+                                    <% p.links.forEach((lk, idx) => { %>
+                                    <% if (p.profileUrl || idx > 0) { %><span class="ma-sep" aria-hidden="true">&middot;</span><% } %>
                                     <a href="<%= lk.url %>" target="_blank" rel="noopener"><%= lk.label %></a>
                                     <% }) %>
                                 </div>
+                                <% } %>
                             </article>
                             <% }) %>
                         </div>

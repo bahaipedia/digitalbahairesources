@@ -1,0 +1,15 @@
+<div class="profile-stats-grid" aria-label="Project statistics">
+    <% stats.forEach(item => { %>
+        <% if (item.href) { %>
+        <a href="<%= item.href %>" target="_blank" rel="noopener" class="profile-stat-card profile-stat-card--link">
+            <div class="profile-stat-val"><%= item.value %></div>
+            <div class="profile-stat-label"><%= item.label %></div>
+        </a>
+        <% } else { %>
+        <div class="profile-stat-card">
+            <div class="profile-stat-val"><%= item.value %></div>
+            <div class="profile-stat-label"><%= item.label %></div>
+        </div>
+        <% } %>
+    <% }) %>
+</div>

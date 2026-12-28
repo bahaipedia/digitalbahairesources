@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Bahai.chat — Digital Bahá’í Resources</title>
+    <%- include('partials/head-meta') %>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <%- include('partials/header', { mini: false }) %>
+    <main>
+        <section class="content-area">
+            <div class="eyebrow">Project Profile</div>
+            <h1>About <a href="https://bahai.chat/">Bahai.chat</a></h1>
+
+            <h2>Introduction</h2>
+            <p>Bahai.chat is a research platform for the Bahá’í Writings, history, and archival periodicals. It pairs semantic search with a structured knowledge graph and citation-checking workflow so answers link back to verified primary sources rather than relying on ungrounded model recall.</p>
+
+            <%- include('partials/profile-stats', { stats: [
+                { value: siteStats.bahaichatPages + '+', label: 'Indexed archival pages' },
+                { value: siteStats.bahaichatFacts + '+', label: 'Dated historical facts', href: 'https://bahai.chat/knowledge-graph' },
+                { value: siteStats.bahaichatEntities + '+', label: 'Knowledge graph entities', href: 'https://bahai.chat/knowledge-graph' },
+                { value: siteStats.bahaichatAnnotations + '+', label: 'Curated annotations', href: 'https://bahai.chat/annotations' }
+            ] }) %>
+
+            <h2>Scope &amp; Features</h2>
+            <ul>
+                <li><strong>Primary-source grounding:</strong> Prioritizes the official Bahá’í Reference Library and proofread historical periodicals on <a href="https://bahai.works/">Bahai.works</a>, treating encyclopedic summaries as secondary fallback.</li>
+                <li><strong>Knowledge Graph:</strong> Connects people, places, publications, institutions, and dated events across the corpus via the public <a href="https://bahai.chat/knowledge-graph">Knowledge Graph</a> explorer and read-only JSON API.</li>
+                <li><strong>Automated Fact Audit:</strong> Verifies historical claims and citations on wiki articles through the <a href="https://bahai.chat/bahaipedia">Bahaipedia Fact Audit</a> tool.</li>
+                <li><strong>Multilingual &amp; scholarly workflow:</strong> Supports research across 75+ languages while preserving official translations for direct quotations, with companion passage tagging via the <a href="/chrome-extension">Chrome Extension</a>.</li>
+            </ul>
+
+            <h2>Relationship to Digital Bahá’í Resources</h2>
+            <p>Bahai.chat builds directly on the digitized archives, structured Wikibase metadata, and media maintained across Digital Bahá’í Resources. Unlike the MediaWiki projects, Bahai.chat is closed-source software operated independently alongside the open wikis.</p>
+        </section>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>

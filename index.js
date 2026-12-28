@@ -267,8 +267,8 @@ function getMediaWikiS3Url(filename) {
     return `https://file.bahai.media/${p1}/${p2}/${encodeURIComponent(safeName)}`;
 }
 
-// --- Cached Ecosystem Statistics (6-hour SWR via MediaWiki API + mediaPool) ---
-const ECOSYSTEM_STATS_TTL_MS = 6 * 60 * 60 * 1000;
+// --- Cached Ecosystem Statistics (30-day SWR via MediaWiki API + mediaPool + local KG + Bahai.quest) ---
+const ECOSYSTEM_STATS_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const floorToStep = (val, step) => Math.max(step, Math.floor(Number(val) / step) * step);
 
 let ecosystemStatsCache = {
@@ -277,13 +277,31 @@ let ecosystemStatsCache = {
         bahaimediaFiles: '38,000',
         bahaimediaEdits: '185,000',
         bahaimediaStorageGb: '120',
+        bahaimediaUsers: '150',
         bahaiworksWordsMillions: '90',
         bahaiworksArticles: '18,000',
         bahaiworksPages: '32,000',
         bahaiworksEdits: '265,000',
         bahaipediaArticles: '5,000',
         bahaipediaPages: '19,000',
-        bahaipediaEdits: '165,000'
+        bahaipediaEdits: '165,000',
+        bahaipediaUsers: '1,200',
+        bahaidataItems: '49,500',
+        bahaidataPages: '49,800',
+        bahaidataEdits: '115,000',
+        bahaidataWords: '960,000',
+        bahai9Articles: '2,200',
+        bahai9Pages: '4,200',
+        bahai9Edits: '23,500',
+        bahai9Words: '910,000',
+        bahaichatPages: '180,000',
+        bahaichatFacts: '899,000',
+        bahaichatEntities: '207,500',
+        bahaichatAnnotations: '1,350',
+        bahaiquestWords: '24,962',
+        bahaiquestOccurrences: '3,596,821',
+        bahaiquestCategorized: '3,846',
+        bahaiquestCategories: '36,616'
     }
 };
 let ecosystemStatsInFlight = null;
@@ -297,14 +315,42 @@ async function fetchMediaWikiStatistics(host) {
     return resp.data?.query?.statistics || null;
 }
 
+async function fetchBahaichatStats() {
+    const base = (process.env.AGENT_URL || `http://127.0.0.1:${AGENT_PORT}`).replace(/\/$/, '');
+    const resp = await axios.get(`${base}/kg/stats`, { timeout: 6000 });
+    return resp.data || null;
+}
+
+async function fetchBahaiquestStats() {
+    const resp = await axios.get('https://bahai.quest/about', {
+        timeout: 6000,
+        headers: { 'User-Agent': 'DigitalBahaiResources/1.0 (+https://digitalbahairesources.org)' }
+    });
+    const html = typeof resp.data === 'string' ? resp.data : '';
+    const pick = (label) => {
+        const m = html.match(new RegExp(`([0-9,]+)\\s*(?:<[^>]+>\\s*)*${label}`, 'i'));
+        return m ? m[1] : null;
+    };
+    return {
+        words: pick('Indexed Words'),
+        occurrences: pick('Word Occurrences'),
+        categorized: pick('Categorized Words'),
+        categories: pick('Thematic Categories')
+    };
+}
+
 function refreshEcosystemStats() {
     if (ecosystemStatsInFlight) return ecosystemStatsInFlight;
     ecosystemStatsInFlight = (async () => {
         const next = { ...ecosystemStatsCache.data };
-        const [bmRes, bwRes, bpRes, storageRes] = await Promise.allSettled([
+        const [bmRes, bwRes, bpRes, bdRes, b9Res, bcRes, bqRes, storageRes] = await Promise.allSettled([
             fetchMediaWikiStatistics('bahai.media'),
             fetchMediaWikiStatistics('bahai.works'),
             fetchMediaWikiStatistics('bahaipedia.org'),
+            fetchMediaWikiStatistics('bahaidata.org'),
+            fetchMediaWikiStatistics('bahai9.com'),
+            fetchBahaichatStats(),
+            fetchBahaiquestStats(),
             mediaPool.query('SELECT COALESCE(SUM(img_size), 0) AS total_bytes FROM image')
         ]);
 
@@ -312,6 +358,7 @@ function refreshEcosystemStats() {
             const s = bmRes.value;
             if (Number(s.images) > 0) next.bahaimediaFiles = floorToStep(s.images, 1000).toLocaleString('en-US');
             if (Number(s.edits) > 0) next.bahaimediaEdits = floorToStep(s.edits, 5000).toLocaleString('en-US');
+            if (Number(s.users) > 0) next.bahaimediaUsers = floorToStep(s.users, 10).toLocaleString('en-US');
         }
         if (bwRes.status === 'fulfilled' && bwRes.value) {
             const s = bwRes.value;
@@ -326,6 +373,35 @@ function refreshEcosystemStats() {
             if (Number(s.articles) > 0) next.bahaipediaArticles = floorToStep(s.articles, 500).toLocaleString('en-US');
             if (Number(s.pages) > 0) next.bahaipediaPages = floorToStep(s.pages, 1000).toLocaleString('en-US');
             if (Number(s.edits) > 0) next.bahaipediaEdits = floorToStep(s.edits, 5000).toLocaleString('en-US');
+            if (Number(s.users) > 0) next.bahaipediaUsers = floorToStep(s.users, 100).toLocaleString('en-US');
+        }
+        if (bdRes.status === 'fulfilled' && bdRes.value) {
+            const s = bdRes.value;
+            if (Number(s.articles) > 0) next.bahaidataItems = floorToStep(s.articles, 500).toLocaleString('en-US');
+            if (Number(s.pages) > 0) next.bahaidataPages = floorToStep(s.pages, 500).toLocaleString('en-US');
+            if (Number(s.edits) > 0) next.bahaidataEdits = floorToStep(s.edits, 5000).toLocaleString('en-US');
+            if (Number(s['cirrussearch-article-words']) > 0) next.bahaidataWords = floorToStep(s['cirrussearch-article-words'], 10000).toLocaleString('en-US');
+        }
+        if (b9Res.status === 'fulfilled' && b9Res.value) {
+            const s = b9Res.value;
+            if (Number(s.articles) > 0) next.bahai9Articles = floorToStep(s.articles, 100).toLocaleString('en-US');
+            if (Number(s.pages) > 0) next.bahai9Pages = floorToStep(s.pages, 100).toLocaleString('en-US');
+            if (Number(s.edits) > 0) next.bahai9Edits = floorToStep(s.edits, 500).toLocaleString('en-US');
+            if (Number(s['cirrussearch-article-words']) > 0) next.bahai9Words = floorToStep(s['cirrussearch-article-words'], 10000).toLocaleString('en-US');
+        }
+        if (bcRes.status === 'fulfilled' && bcRes.value) {
+            const d = bcRes.value;
+            if (Number(d.estimated_text_pages) > 0) next.bahaichatPages = floorToStep(d.estimated_text_pages, 5000).toLocaleString('en-US');
+            if (Number(d.active_facts) > 0) next.bahaichatFacts = floorToStep(d.active_facts, 1000).toLocaleString('en-US');
+            if (Number(d.active_entities) > 0) next.bahaichatEntities = floorToStep(d.active_entities, 500).toLocaleString('en-US');
+            if (Number(d.curated_annotations) > 0) next.bahaichatAnnotations = floorToStep(d.curated_annotations, 10).toLocaleString('en-US');
+        }
+        if (bqRes.status === 'fulfilled' && bqRes.value) {
+            const q = bqRes.value;
+            if (q.words) next.bahaiquestWords = q.words;
+            if (q.occurrences) next.bahaiquestOccurrences = q.occurrences;
+            if (q.categorized) next.bahaiquestCategorized = q.categorized;
+            if (q.categories) next.bahaiquestCategories = q.categories;
         }
         if (storageRes.status === 'fulfilled' && storageRes.value?.[0]?.[0]) {
             const totalBytes = Number(storageRes.value[0][0].total_bytes);
@@ -376,6 +452,7 @@ app.get('/about', (req, res) => res.render('about'));
 app.get('/chrome-extension', (req, res) => res.render('chrome-extension'));
 app.get('/current-activity', (req, res) => res.render('current-activity'));
 app.get('/contact', (req, res) => res.render('contact'));
+app.get('/bahaichat', (req, res) => res.render('bahaichat'));
 app.get('/bahaipedia', (req, res) => res.render('bahaipedia'));
 app.get('/bahaiworks', (req, res) => res.render('bahaiworks'));
 app.get('/bahaimedia', (req, res) => res.render('bahaimedia'));

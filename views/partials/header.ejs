@@ -1,6 +1,6 @@
 <%
     const p = typeof currentPath === 'string' ? currentPath : '';
-    const isAbout = p === '/about' || p === '/technology' || p === '/bahaipedia' || p === '/bahaiworks' || p === '/bahaimedia';
+    const isAbout = ['/about', '/technology', '/bahaichat', '/bahaipedia', '/bahaiworks', '/bahaimedia', '/bahaidata', '/bahaiquest', '/bahai9', '/huququlator'].includes(p);
     const isMap = p === '/map';
     const isStats = p.startsWith('/traffic-stats') || p.startsWith('/pageview-analysis');
     const isDumps = p.startsWith('/database-dumps');

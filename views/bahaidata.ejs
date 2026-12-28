@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Bahaidata.org — Digital Bahá’í Resources</title>
+    <%- include('partials/head-meta') %>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <%- include('partials/header', { mini: false }) %>
+    <main>
+        <section class="content-area">
+            <div class="eyebrow">Project Profile</div>
+            <h1>About <a href="https://bahaidata.org/">Bahaidata.org</a></h1>
+
+            <h2>Introduction</h2>
+            <p>Bahaidata.org is a collaborative Wikibase database that centralizes structured bibliographic data, biographical metadata, and interwiki correspondences shared across Bahaipedia, Bahai.works, Bahai.media, and Bahai9. Instead of duplicating publication details or author biographies across multiple wikis, Lua modules query Bahaidata once and render consistent citations and infoboxes everywhere.</p>
+
+            <%- include('partials/profile-stats', { stats: [
+                { value: siteStats.bahaidataItems + '+', label: 'Wikibase items', href: 'https://bahaidata.org/Special:AllPages' },
+                { value: siteStats.bahaidataPages + '+', label: 'Total pages' },
+                { value: siteStats.bahaidataEdits + '+', label: 'Total edits', href: 'https://bahaidata.org/Special:Statistics' },
+                { value: siteStats.bahaidataWords + '+', label: 'Indexed words' }
+            ] }) %>
+
+            <h2>Scope &amp; Data Sets</h2>
+            <ul>
+                <li><strong>Bibliographic records:</strong> Stores structured publication metadata for books on Bahai.works and complete volume, issue, article, and author indexes for periodicals such as <em>World Order</em>.</li>
+                <li><strong>Cross-wiki correspondences:</strong> Maps matching topics across Bahaipedia, Bahai9, Bahai.media, Bahai.works (Author namespace), and external tag indexes like <a href="https://bahai-library.com/">bahai-library.com</a>.</li>
+                <li><strong>SPARQL endpoint:</strong> Public structured queries are available through <a href="https://query.bahaidata.org/">query.bahaidata.org</a>, alongside monthly <a href="/database-dumps">database dumps</a>.</li>
+            </ul>
+
+            <h2>How Sister Projects Use Bahaidata</h2>
+            <ul>
+                <li>Bahaipedia renders standardized book/periodical citations and biographical infobox fields directly from Bahaidata Q-items.</li>
+                <li>Bahai.works generates per-volume and per-author article indexes from structured statements.</li>
+                <li>Browse all entities via the <a href="https://bahaidata.org/Special:AllPages">List of items</a> or inspect the schema in the <a href="https://bahaidata.org/Special:ListProperties">List of properties</a>.</li>
+            </ul>
+        </section>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>

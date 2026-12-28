@@ -16,6 +16,13 @@
             
             <h2>Introduction</h2>
             <p>Bahai.media hosts primary and secondary source documents and media related to the Bahá’í Faith. Its value lies in its technical ability to integrate with all other websites we run, such that files only need to be uploaded and managed in one location before being used seamlessly elsewhere.</p>
+
+            <%- include('partials/profile-stats', { stats: [
+                { value: siteStats.bahaimediaFiles + '+', label: 'Media files & scans', href: 'https://bahai.media/Special:ListFiles' },
+                { value: siteStats.bahaimediaStorageGb + '+ GB', label: 'Public storage' },
+                { value: siteStats.bahaimediaEdits + '+', label: 'Total edits', href: 'https://bahai.media/Special:Statistics' },
+                { value: siteStats.bahaimediaUsers + '+', label: 'Registered users' }
+            ] }) %>
             
             <h2>Scope & Content</h2>
             <ul>

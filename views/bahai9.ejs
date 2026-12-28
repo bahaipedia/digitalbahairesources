@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Bahai9.com — Digital Bahá’í Resources</title>
+    <%- include('partials/head-meta') %>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <%- include('partials/header', { mini: false }) %>
+    <main>
+        <section class="content-area">
+            <div class="eyebrow">Project Profile</div>
+            <h1>About <a href="https://bahai9.com/">Bahai9.com</a></h1>
+
+            <h2>Introduction</h2>
+            <p>Bahai9 is an open-content topical compendium of quotations and references from the Bahá’í Writings, operating since 2003. Unlike an essay-style encyclopedia, Bahai9 organizes primary quotations, cross-references, and study outlines systematically by subject, author, and theme.</p>
+
+            <%- include('partials/profile-stats', { stats: [
+                { value: siteStats.bahai9Articles + '+', label: 'Compendium articles', href: 'https://bahai9.com/wiki/Quick_Index' },
+                { value: siteStats.bahai9Pages + '+', label: 'Total pages' },
+                { value: siteStats.bahai9Edits + '+', label: 'Total edits', href: 'https://bahai9.com/Special:Statistics' },
+                { value: siteStats.bahai9Words + '+', label: 'Indexed words' }
+            ] }) %>
+
+            <h2>Scope &amp; Organization</h2>
+            <ul>
+                <li><strong>Topical navigation:</strong> Browse quotations across physical, human, social, and spiritual subjects through the <a href="https://bahai9.com/wiki/Quick_Index">Quick index</a>.</li>
+                <li><strong>By source material:</strong> Indexes passages from the <a href="https://bahai9.com/wiki/Sacred_Writings">Sacred Writings</a>, compilations, pilgrim notes, and secondary scholarship.</li>
+                <li><strong>Study resources:</strong> Includes structured <a href="https://bahai9.com/wiki/Courses">courses</a>, deepening outlines, and cross-wiki links powered by Bahaidata correspondences.</li>
+            </ul>
+        </section>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>

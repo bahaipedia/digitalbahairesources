@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Bahai.quest — Digital Bahá’í Resources</title>
+    <%- include('partials/head-meta') %>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <%- include('partials/header', { mini: false }) %>
+    <main>
+        <section class="content-area">
+            <div class="eyebrow">Project Profile</div>
+            <h1>About <a href="https://bahai.quest/">Bahai.quest</a></h1>
+
+            <h2>Introduction</h2>
+            <p>Bahai.quest is a contextual concordance to the authoritative English translations of the Bahá’í Writings, started in January 2021. Whereas standard full-text search returns ungrouped matches for common words, Bahai.quest organizes occurrences by meaning and thematic context so readers can examine how a specific concept is used across authors, works, and decades.</p>
+
+            <%- include('partials/profile-stats', { stats: [
+                { value: siteStats.bahaiquestWords, label: 'Indexed words', href: 'https://bahai.quest/' },
+                { value: siteStats.bahaiquestOccurrences, label: 'Word occurrences' },
+                { value: siteStats.bahaiquestCategorized, label: 'Categorized words' },
+                { value: siteStats.bahaiquestCategories, label: 'Thematic categories' }
+            ] }) %>
+
+            <h2>Scope &amp; Study Tools</h2>
+            <ul>
+                <li><strong>Authoritative corpus:</strong> Indexes translations of the writings of Bahá’u’lláh, the Báb, ‘Abdu’l-Bahá, Shoghi Effendi, and the Universal House of Justice sourced from the Bahá’í Reference Library and reference.bahai.org.</li>
+                <li><strong>Expandable context:</strong> Every excerpt expands in place to show the full paragraph and surrounding passages, with direct links back to the source text.</li>
+                <li><strong>Compare words:</strong> The <a href="https://bahai.quest/compare">Compare words</a> tool locates every passage where two concepts appear together (such as <em>Justice</em> and <em>Mercy</em>, or <em>Science</em> and <em>Religion</em>).</li>
+                <li><strong>Usage charts &amp; definitions:</strong> Word pages chart frequency by author, work, and decade, and pair entries with definitions from the 1934 unabridged <em>Webster’s New International Dictionary</em>.</li>
+            </ul>
+        </section>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>
